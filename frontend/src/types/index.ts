@@ -15,6 +15,8 @@ export interface Task {
   title: string;
   notes?: string;
   priority: Priority;
+  priorityOrder?: number;
+  estimatedMinutes?: number;
   dueDate: string; // YYYY-MM-DD
   dueTime?: string; // HH:mm
   alarmEnabled?: boolean;
@@ -37,6 +39,8 @@ export interface TaskDraft {
   title: string;
   notes?: string;
   priority: Priority;
+  priorityOrder?: number;
+  estimatedMinutes?: number;
   dueDate: string;
   dueTime?: string;
   alarmEnabled?: boolean;
@@ -68,4 +72,38 @@ export interface AdminStats {
   total_tasks: number;
   pending_tasks: number;
   completed_tasks: number;
+}
+
+export type SchedulingMode = 'deadline_first' | 'deep_work_first' | 'quick_wins_first';
+
+export interface ScheduleBlock {
+  start_time: string;
+  end_time: string;
+  duration_minutes: number;
+  block_type: 'task' | 'break';
+  task_id: number | null;
+  title: string;
+  priority: 'low' | 'medium' | 'high' | null;
+  reason: string;
+}
+
+export interface DeferredTask {
+  task_id: number;
+  title: string;
+  reason: string;
+}
+
+export interface DailyPlanResponse {
+  schedule_blocks: ScheduleBlock[];
+  deferred_tasks: DeferredTask[];
+  summary_tip: string;
+  total_scheduled_minutes: number;
+  provider: string;
+  model: string;
+  latency_ms: number;
+  token_usage: {
+    prompt_tokens?: number | null;
+    completion_tokens?: number | null;
+    total_tokens?: number | null;
+  } | null;
 }

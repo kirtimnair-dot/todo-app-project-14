@@ -3,6 +3,7 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
 from routes.admin_routes import admin_bp
+from routes.ai_routes import ai_bp
 
 from config import Config
 from routes.auth_routes import auth_bp
@@ -24,6 +25,7 @@ jwt = JWTManager(app)
 app.register_blueprint(auth_bp, url_prefix="/api/auth")
 app.register_blueprint(task_bp, url_prefix="/api")
 app.register_blueprint(admin_bp, url_prefix="/api/admin")
+app.register_blueprint(ai_bp, url_prefix="/api/ai")
 
 
 @app.route("/")

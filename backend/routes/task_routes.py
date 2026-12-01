@@ -18,6 +18,18 @@ def format_task(task_dict):
     return formatted
 
 
+def _parse_optional_positive_int(val, field_name: str):
+    if val is None or str(val).strip() == "":
+        return None
+    try:
+        parsed = int(val)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{field_name} must be an integer") from exc
+    if parsed <= 0:
+        raise ValueError(f"{field_name} must be greater than 0")
+    return parsed
+
+
 # CREATE TASK
 @task_bp.route("/tasks", methods=["POST"])
 @jwt_required()
@@ -37,6 +49,12 @@ def create_task():
     if not due_date or str(due_date).strip() == "":
         due_date = None
 
+    try:
+        priority_order = _parse_optional_positive_int(data.get("priority_order"), "priority_order")
+        estimated_minutes = _parse_optional_positive_int(data.get("estimated_minutes"), "estimated_minutes")
+    except ValueError as err:
+        return jsonify({"message": str(err)}), 400
+
     if not title:
         return jsonify({"message": "Task title is required"}), 400
 
@@ -48,10 +66,10 @@ def create_task():
     try:
         cursor.execute(
             """
-            INSERT INTO tasks (user_id, title, description, priority, due_date)
-            VALUES (%s, %s, %s, %s, %s)
+            INSERT INTO tasks (user_id, title, description, priority, priority_order, estimated_minutes, due_date)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
             """,
-            (user_id, title, description, priority, due_date)
+            (user_id, title, description, priority, priority_order, estimated_minutes, due_date)
         )
 
         task_id = cursor.lastrowid
@@ -114,7 +132,7 @@ def update_task(task_id):
     data = request.get_json() or {}
     user_id = int(get_jwt_identity())
 
-    allowed_fields = ["title", "description", "status", "priority", "due_date"]
+    allowed_fields = ["title", "description", "status", "priority", "priority_order", "estimated_minutes", "due_date"]
     updates = []
     values = []
 
@@ -131,6 +149,11 @@ def update_task(task_id):
             elif field == "description":
                 if val is not None and str(val).strip() == "":
                     val = None
+            elif field in ("priority_order", "estimated_minutes"):
+                try:
+                    val = _parse_optional_positive_int(val, field)
+                except ValueError as err:
+                    return jsonify({"message": str(err)}), 400
             elif field == "status":
                 if val not in ["pending", "completed"]:
                     return jsonify({"message": "Invalid task status"}), 400

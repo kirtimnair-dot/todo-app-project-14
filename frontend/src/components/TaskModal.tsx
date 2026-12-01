@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlarmClock, Calendar as CalendarIcon, Clock, Pencil, Plus, Volume2, X } from 'lucide-react';
+import { AlarmClock, Calendar as CalendarIcon, Clock, Hash, Hourglass, Pencil, Plus, Volume2, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Priority } from '../types';
 import { useTasks } from '../context/TaskContext';
@@ -31,12 +31,15 @@ export function TaskModal() {
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
   const [priority, setPriority] = useState<Priority>('High');
+  const [priorityOrder, setPriorityOrder] = useState('');
+  const [estimatedMinutes, setEstimatedMinutes] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [dueTime, setDueTime] = useState('');
   const [alarmEnabled, setAlarmEnabled] = useState(false);
   const [error, setError] = useState('');
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const dateInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!isModalOpen) return;
@@ -45,6 +48,8 @@ export function TaskModal() {
       setTitle(editingTask.title);
       setNotes(editingTask.notes || '');
       setPriority(editingTask.priority);
+      setPriorityOrder(editingTask.priorityOrder ? String(editingTask.priorityOrder) : '');
+      setEstimatedMinutes(editingTask.estimatedMinutes ? String(editingTask.estimatedMinutes) : '');
       setDueDate(editingTask.dueDate);
       setDueTime(editingTask.dueTime || '');
       setAlarmEnabled(Boolean(editingTask.alarmEnabled && editingTask.dueTime));
@@ -52,6 +57,8 @@ export function TaskModal() {
       setTitle('');
       setNotes('');
       setPriority(user?.defaultPriority || 'High');
+      setPriorityOrder('');
+      setEstimatedMinutes('');
       setDueDate(defaultModalDate || toISODate(new Date()));
       setDueTime('');
       setAlarmEnabled(false);
@@ -129,10 +136,15 @@ export function TaskModal() {
       requestAlarmNotificationPermission();
     }
 
+    const parsedOrder = priorityOrder.trim() ? Number(priorityOrder.trim()) : undefined;
+    const parsedMinutes = estimatedMinutes.trim() ? Number(estimatedMinutes.trim()) : undefined;
+
     const payload = {
       title: title.trim(),
       notes: notes.trim(),
       priority,
+      priorityOrder: parsedOrder && Number.isInteger(parsedOrder) && parsedOrder > 0 ? parsedOrder : undefined,
+      estimatedMinutes: parsedMinutes && Number.isInteger(parsedMinutes) && parsedMinutes > 0 ? parsedMinutes : undefined,
       dueDate: dueDate || todayIso,
       dueTime: dueTime || undefined,
       alarmEnabled: Boolean(dueTime && alarmEnabled),
@@ -301,18 +313,29 @@ export function TaskModal() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div className="relative">
+                  <div
+                    className="relative cursor-pointer"
+                    onClick={() => {
+                      const el = dateInputRef.current as (HTMLInputElement & { showPicker?: () => void }) | null;
+                      if (el?.showPicker) {
+                        try { el.showPicker(); } catch { el.focus(); }
+                      } else {
+                        el?.focus();
+                      }
+                    }}
+                  >
                     <CalendarIcon
                       size={16}
                       className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6e655d] pointer-events-none"
                     />
                     <input
+                      ref={dateInputRef}
                       id="task-due-date"
                       type="date"
                       aria-label="Due Date"
                       value={dueDate}
                       onChange={(e) => setDueDate(e.target.value)}
-                      className="w-full h-11 pl-10 pr-3 rounded-xl border border-[#ebe3da] dark:border-[#38322d] bg-[#fcfaf8] dark:bg-[#141210] text-sm text-[#211d1a] dark:text-[#f5f2ef] focus:border-[#ff6b00] focus:ring-2 focus:ring-[#ff6b00]/20 focus:outline-none tabular-nums"
+                      className="w-full h-11 pl-10 pr-3 rounded-xl border border-[#ebe3da] dark:border-[#38322d] bg-[#fcfaf8] dark:bg-[#141210] text-sm text-[#211d1a] dark:text-[#f5f2ef] focus:border-[#ff6b00] focus:ring-2 focus:ring-[#ff6b00]/20 focus:outline-none tabular-nums cursor-pointer"
                     />
                   </div>
 
@@ -401,6 +424,77 @@ export function TaskModal() {
                         }`}
                       />
                     </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Estimated Time & Priority Order */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label
+                      htmlFor="task-estimated-minutes"
+                      className="text-xs font-semibold text-[#211d1a] dark:text-[#e9e3dd]"
+                    >
+                      Estimated Time (min)
+                    </label>
+                    <div className="flex items-center gap-1">
+                      {[15, 30, 60].map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => setEstimatedMinutes(String(m))}
+                          className={`px-1.5 py-0.5 rounded text-[11px] font-medium cursor-pointer ${
+                            estimatedMinutes === String(m)
+                              ? 'bg-[#fff4e9] text-[#ff6b00] dark:bg-[#362316]'
+                              : 'text-[#7c7269] hover:text-[#ff6b00]'
+                          }`}
+                        >
+                          {m}m
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="relative">
+                    <Hourglass
+                      size={15}
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6e655d] pointer-events-none"
+                    />
+                    <input
+                      id="task-estimated-minutes"
+                      type="number"
+                      min={1}
+                      max={1440}
+                      value={estimatedMinutes}
+                      onChange={(e) => setEstimatedMinutes(e.target.value)}
+                      placeholder="e.g. 45"
+                      className="w-full h-10 pl-9 pr-3 rounded-xl border border-[#ebe3da] dark:border-[#38322d] bg-[#fcfaf8] dark:bg-[#141210] text-sm text-[#211d1a] dark:text-[#f5f2ef] placeholder:text-[#9b9187] focus:border-[#ff6b00] focus:outline-none tabular-nums"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="task-priority-order"
+                    className="block text-xs font-semibold text-[#211d1a] dark:text-[#e9e3dd] mb-1.5"
+                  >
+                    Task Order # (1 = first)
+                  </label>
+                  <div className="relative">
+                    <Hash
+                      size={15}
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6e655d] pointer-events-none"
+                    />
+                    <input
+                      id="task-priority-order"
+                      type="number"
+                      min={1}
+                      max={999}
+                      value={priorityOrder}
+                      onChange={(e) => setPriorityOrder(e.target.value)}
+                      placeholder="e.g. 1, 2, 3..."
+                      className="w-full h-10 pl-9 pr-3 rounded-xl border border-[#ebe3da] dark:border-[#38322d] bg-[#fcfaf8] dark:bg-[#141210] text-sm text-[#211d1a] dark:text-[#f5f2ef] placeholder:text-[#9b9187] focus:border-[#ff6b00] focus:outline-none tabular-nums"
+                    />
                   </div>
                 </div>
               </div>

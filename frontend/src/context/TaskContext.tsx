@@ -376,6 +376,8 @@ export function TaskProvider({ children }: { children: React.ReactNode }) {
         title: draft.title.trim(),
         notes: draft.notes?.trim() || undefined,
         priority: draft.priority,
+        priorityOrder: draft.priorityOrder,
+        estimatedMinutes: draft.estimatedMinutes,
         dueDate: draft.dueDate || toISODate(new Date()),
         dueTime: normalizedTime,
         alarmEnabled: normalizedAlarm,
@@ -404,6 +406,8 @@ export function TaskProvider({ children }: { children: React.ReactNode }) {
             title: draft.title,
             notes: draft.notes || '',
             priority: draft.priority,
+            priorityOrder: draft.priorityOrder ?? null,
+            estimatedMinutes: draft.estimatedMinutes ?? null,
             dueDate: draft.dueDate,
           });
           setApiMode('live');
@@ -427,6 +431,8 @@ export function TaskProvider({ children }: { children: React.ReactNode }) {
                 title: draft.title.trim(),
                 notes: draft.notes?.trim() || undefined,
                 priority: draft.priority,
+                priorityOrder: draft.priorityOrder,
+                estimatedMinutes: draft.estimatedMinutes,
                 dueDate: draft.dueDate,
                 dueTime: normalizedTime,
                 alarmEnabled: normalizedAlarm,

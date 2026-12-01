@@ -39,6 +39,8 @@ CREATE TABLE IF NOT EXISTS tasks (
     description TEXT,
     status ENUM('pending', 'completed') NOT NULL DEFAULT 'pending',
     priority ENUM('low', 'medium', 'high') NOT NULL DEFAULT 'medium',
+    priority_order INT NULL DEFAULT NULL,
+    estimated_minutes INT NULL DEFAULT NULL,
     due_date DATE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_tasks_user_id

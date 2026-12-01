@@ -1,13 +1,16 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, Clock, Moon, Plus, Sun } from 'lucide-react';
+import { ArrowRight, Check, Clock, LayoutDashboard, Moon, Plus, Sparkles, Sun } from 'lucide-react';
 import { useTasks } from '../context/TaskContext';
 import { getTimeGreeting } from '../lib/date';
 import { StayProductiveIllustration } from '../components/Illustrations';
 import { ProductivityChart } from '../components/ProductivityChart';
 import { TaskRow } from '../components/TaskRow';
+import { AIDailyPlanner } from '../components/AIDailyPlanner';
 
 export function Dashboard() {
   const { user, tasks, stats, toggleTask, openEditModal, deleteTask, openAddModal } = useTasks();
+  const [activeTab, setActiveTab] = useState<'overview' | 'planner'>('overview');
   const { greeting, period } = getTimeGreeting();
   const firstName = (user?.name || 'Namit').split(' ')[0];
 
@@ -36,8 +39,8 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Greeting */}
-      <div className="flex items-center justify-between gap-4">
+      {/* Greeting + Dashboard Tabs */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <h1 className="text-2xl sm:text-[32px] font-display font-bold tracking-tight text-[#211d1a] dark:text-[#f5f2ef] text-balance">
             {greeting}, {firstName}!
@@ -49,7 +52,47 @@ export function Dashboard() {
             {period === 'evening' ? <Moon size={20} /> : <Sun size={20} />}
           </span>
         </div>
+
+        <div
+          className="inline-flex items-center p-1 rounded-full bg-[#f3ece4] dark:bg-[#24201c] border border-[#e7dfd7] dark:border-[#322c27] self-start sm:self-auto"
+          role="tablist"
+          aria-label="Dashboard view"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'overview'}
+            onClick={() => setActiveTab('overview')}
+            className={`h-9 px-4 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === 'overview'
+                ? 'bg-white dark:bg-[#171513] text-[#211d1a] dark:text-white shadow-2xs'
+                : 'text-[#786e65] dark:text-[#a69d95] hover:text-[#211d1a] dark:hover:text-white'
+            }`}
+          >
+            <LayoutDashboard size={14} />
+            <span>Overview</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'planner'}
+            onClick={() => setActiveTab('planner')}
+            className={`h-9 px-4 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === 'planner'
+                ? 'bg-[#ff6b00] text-white shadow-2xs'
+                : 'text-[#786e65] dark:text-[#a69d95] hover:text-[#211d1a] dark:hover:text-white'
+            }`}
+          >
+            <Sparkles size={14} />
+            <span>AI Daily Planner</span>
+          </button>
+        </div>
       </div>
+
+      {activeTab === 'planner' ? (
+        <AIDailyPlanner />
+      ) : (
+        <>
 
       {/* 3 Clean KPI Summary Cards */}
       <section aria-label="Task summary statistics" className="grid grid-cols-1 sm:grid-cols-3 gap-5">
@@ -226,6 +269,8 @@ export function Dashboard() {
           )}
         </div>
       </section>
+        </>
+      )}
     </div>
   );
 }

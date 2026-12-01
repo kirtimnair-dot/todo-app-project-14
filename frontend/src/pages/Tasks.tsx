@@ -5,7 +5,7 @@ import { Priority, TaskFilter } from '../types';
 import { TaskRow } from '../components/TaskRow';
 import { toISODate } from '../lib/date';
 
-type SortOption = 'dueDate' | 'priority' | 'recent';
+type SortOption = 'dueDate' | 'priority' | 'order' | 'recent';
 
 export function Tasks() {
   const {
@@ -26,6 +26,7 @@ export function Tasks() {
   const [priorityFilter, setPriorityFilter] = useState<'All' | Priority>('All');
   const [sortBy, setSortBy] = useState<SortOption>('dueDate');
   const [quickTitle, setQuickTitle] = useState('');
+  const [quickDate, setQuickDate] = useState(() => toISODate(new Date()));
 
   const filteredTasks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -45,6 +46,12 @@ export function Tasks() {
       .sort((a, b) => {
         const dueA = `${a.dueDate} ${a.dueTime || '23:59'}`;
         const dueB = `${b.dueDate} ${b.dueTime || '23:59'}`;
+        if (sortBy === 'order') {
+          const ordA = a.priorityOrder ?? Number.MAX_SAFE_INTEGER;
+          const ordB = b.priorityOrder ?? Number.MAX_SAFE_INTEGER;
+          if (ordA !== ordB) return ordA - ordB;
+          return dueA.localeCompare(dueB);
+        }
         if (sortBy === 'priority') {
           const diff = PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority];
           if (diff !== 0) return diff;
@@ -79,7 +86,7 @@ export function Tasks() {
     addTask({
       title: trimmed,
       priority: user?.defaultPriority || 'Medium',
-      dueDate: toISODate(new Date()),
+      dueDate: quickDate || toISODate(new Date()),
     });
     setQuickTitle('');
     if (statusFilter === 'completed') {
@@ -205,6 +212,7 @@ export function Tasks() {
               className="h-9 px-3 rounded-full border border-[#ebe3da] dark:border-[#302b27] bg-white dark:bg-[#221e1a] text-xs font-medium text-[#4d453f] dark:text-[#d5cdc5] focus:border-[#ff6b00] focus:outline-none"
             >
               <option value="dueDate">Due Date</option>
+              <option value="order">Task Order #</option>
               <option value="priority">Priority</option>
               <option value="recent">Recently Added</option>
             </select>
@@ -214,16 +222,23 @@ export function Tasks() {
         {/* Quick Inline Add Bar */}
         <form
           onSubmit={handleQuickAdd}
-          className="flex items-center gap-2 rounded-2xl bg-white dark:bg-[#1e1b18] border border-[#efe7df] dark:border-[#2e2924] px-4 py-2 shadow-xs focus-within:border-[#ff6b00] transition-colors"
+          className="flex flex-wrap sm:flex-nowrap items-center gap-2 rounded-2xl bg-white dark:bg-[#1e1b18] border border-[#efe7df] dark:border-[#2e2924] px-4 py-2 shadow-xs focus-within:border-[#ff6b00] transition-colors"
         >
           <Plus size={18} className="text-[#ff6b00] shrink-0" />
           <input
             type="text"
             value={quickTitle}
             onChange={(e) => setQuickTitle(e.target.value)}
-            placeholder="Quick add a task for today and press Enter..."
-            aria-label="Quick add a task for today"
-            className="flex-1 h-9 bg-transparent text-sm text-[#211d1a] dark:text-[#f5f2ef] placeholder:text-[#8f857b] focus:outline-none"
+            placeholder="Quick add a task and select a date..."
+            aria-label="Quick add a task"
+            className="flex-1 min-w-[180px] h-9 bg-transparent text-sm text-[#211d1a] dark:text-[#f5f2ef] placeholder:text-[#8f857b] focus:outline-none"
+          />
+          <input
+            type="date"
+            value={quickDate}
+            onChange={(e) => setQuickDate(e.target.value)}
+            aria-label="Quick add due date"
+            className="h-8 px-2.5 rounded-lg border border-[#ebe3da] dark:border-[#302b27] bg-[#fcfaf8] dark:bg-[#141210] text-xs font-medium text-[#4d453f] dark:text-[#d5cdc5] focus:border-[#ff6b00] focus:outline-none tabular-nums cursor-pointer"
           />
           {quickTitle.trim() && (
             <button

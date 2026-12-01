@@ -1,4 +1,14 @@
-import { AdminStats, AdminTask, AdminUser, Priority, Task, TaskDraft, UserRole } from '../types';
+import {
+  AdminStats,
+  AdminTask,
+  AdminUser,
+  DailyPlanResponse,
+  Priority,
+  SchedulingMode,
+  Task,
+  TaskDraft,
+  UserRole,
+} from '../types';
 import { normalizeApiDate } from './date';
 import { loadTaskReminders } from './storage';
 
@@ -24,6 +34,8 @@ interface RawBackendTask {
   description?: string | null;
   status: 'pending' | 'completed';
   priority: 'low' | 'medium' | 'high';
+  priority_order?: number | null;
+  estimated_minutes?: number | null;
   due_date?: string | null;
   created_at?: string;
 }
@@ -44,6 +56,8 @@ export function mapTaskFromBackend(raw: RawBackendTask): Task {
     title: raw.title,
     notes: raw.description || undefined,
     priority: mapPriorityToUi(raw.priority),
+    priorityOrder: raw.priority_order ?? undefined,
+    estimatedMinutes: raw.estimated_minutes ?? undefined,
     dueDate: normalizeApiDate(raw.due_date),
     dueTime: reminder?.dueTime,
     alarmEnabled: reminder?.alarmEnabled,
@@ -159,6 +173,8 @@ export async function apiCreateTask(token: string, draft: TaskDraft): Promise<Ta
         title: draft.title.trim(),
         description: draft.notes?.trim() || null,
         priority: draft.priority.toLowerCase(),
+        priority_order: draft.priorityOrder ?? null,
+        estimated_minutes: draft.estimatedMinutes ?? null,
         due_date: draft.dueDate || null,
       }),
     },
@@ -174,6 +190,8 @@ export async function apiUpdateTask(
     title: string;
     notes: string;
     priority: Priority;
+    priorityOrder: number | null;
+    estimatedMinutes: number | null;
     dueDate: string;
     completed: boolean;
   }>
@@ -182,6 +200,8 @@ export async function apiUpdateTask(
   if (updates.title !== undefined) payload.title = updates.title.trim();
   if (updates.notes !== undefined) payload.description = updates.notes.trim() || null;
   if (updates.priority !== undefined) payload.priority = updates.priority.toLowerCase();
+  if (updates.priorityOrder !== undefined) payload.priority_order = updates.priorityOrder;
+  if (updates.estimatedMinutes !== undefined) payload.estimated_minutes = updates.estimatedMinutes;
   if (updates.dueDate !== undefined) payload.due_date = updates.dueDate || null;
   if (updates.completed !== undefined) {
     payload.status = updates.completed ? 'completed' : 'pending';
@@ -254,4 +274,23 @@ export async function apiAdminGetTasks(token: string): Promise<AdminTask[]> {
     token
   );
   return res.tasks || [];
+}
+
+// AI Daily Planner endpoint (/api/ai/daily-plan)
+export async function apiGenerateDailyPlan(
+  token: string,
+  params: {
+    start_time: string;
+    free_hours: number;
+    scheduling_mode: SchedulingMode;
+  }
+): Promise<DailyPlanResponse> {
+  return request<DailyPlanResponse>(
+    '/api/ai/daily-plan',
+    {
+      method: 'POST',
+      body: JSON.stringify(params),
+    },
+    token
+  );
 }

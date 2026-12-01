@@ -84,8 +84,24 @@ export function TaskRow({ task, onToggle, onEdit, onDelete, compact = false }: T
         </div>
       </div>
 
-      {/* Right: Priority, Due Date + Time, Action Buttons */}
-      <div className="flex items-center gap-2.5 sm:gap-5 shrink-0">
+      {/* Right: Order, Duration, Priority, Due Date + Time, Action Buttons */}
+      <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
+        {task.priorityOrder !== undefined && (
+          <span
+            title="Execution Order"
+            className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-[#f5efe8] dark:bg-[#2a2420] text-xs font-bold text-[#5c4f44] dark:text-[#d5c5b8] tabular-nums"
+          >
+            #{task.priorityOrder}
+          </span>
+        )}
+        {task.estimatedMinutes !== undefined && (
+          <span
+            title="Estimated Duration"
+            className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-[#eef6ff] dark:bg-[#172636] text-xs font-semibold text-[#1d4ed8] dark:text-[#93c5fd] tabular-nums"
+          >
+            {task.estimatedMinutes}m
+          </span>
+        )}
         <span
           className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap ${pStyle.box}`}
         >
