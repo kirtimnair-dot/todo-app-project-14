@@ -3,6 +3,7 @@ import { AlarmClock, Calendar as CalendarIcon, Clock, Pencil, Plus, Volume2, X }
 import { motion, AnimatePresence } from 'motion/react';
 import { Priority } from '../types';
 import { useTasks } from '../context/TaskContext';
+import { useLanguage } from '../context/LanguageContext.jsx';
 import { addDays, addMinutesToDateAndTime, toISODate } from '../lib/date';
 import {
   playAlarmChime,
@@ -27,6 +28,23 @@ export function TaskModal() {
     addTask,
     updateTask,
   } = useTasks();
+
+  const { t } = useLanguage() as {
+    t: (key: string, params?: Record<string, unknown>) => string;
+  };
+
+  const tr = (
+    key: string,
+    fallback: string,
+    params?: Record<string, string | number>
+  ): string => {
+    const translated = t(key, params);
+    if (translated !== key) return translated;
+    if (!params) return fallback;
+    return fallback.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, token) =>
+      Object.prototype.hasOwnProperty.call(params, token) ? String(params[token]) : match
+    );
+  };
 
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
@@ -119,7 +137,7 @@ export function TaskModal() {
     if (isSubmittingTask) return;
 
     if (!title.trim()) {
-      setError('Please enter a task title.');
+      setError(tr('messages.titleRequired', 'Please enter a task title.'));
       inputRef.current?.focus();
       return;
     }
@@ -146,7 +164,11 @@ export function TaskModal() {
       }
       closeModal();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to save task.');
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : tr('messages.unableToSave', 'Unable to save task.')
+      );
     }
   };
 
@@ -183,14 +205,14 @@ export function TaskModal() {
                   id="task-modal-title"
                   className="text-xl font-display font-bold text-[#211d1a] dark:text-[#f5f2ef]"
                 >
-                  {editingTask ? 'Edit Task' : 'Add New Task'}
+                  {editingTask ? t('actions.edit') : tr('tasks.addNewTask', 'Add New Task')}
                 </h2>
               </div>
 
               <button
                 type="button"
                 onClick={closeModal}
-                aria-label="Close modal"
+                aria-label={t('actions.close')}
                 className="h-9 w-9 inline-flex items-center justify-center rounded-full text-[#6e655d] hover:text-[#211d1a] hover:bg-[#f7f1eb] dark:text-[#a69d95] dark:hover:text-white dark:hover:bg-[#2a2521] transition-colors cursor-pointer"
               >
                 <X size={20} />
@@ -202,7 +224,7 @@ export function TaskModal() {
               {/* Task Title */}
               <div>
                 <label htmlFor="task-title-input" className="sr-only">
-                  Task Title
+                  {t('tasks.title')}
                 </label>
                 <input
                   ref={inputRef}
@@ -213,11 +235,11 @@ export function TaskModal() {
                     setTitle(e.target.value);
                     if (error) setError('');
                   }}
-                  placeholder="Enter task title..."
+                  placeholder={tr('tasks.enterTitlePlaceholder', 'Enter task title...')}
                   className="w-full h-12 px-4 rounded-xl border border-[#ebe3da] dark:border-[#38322d] bg-[#fcfaf8] dark:bg-[#141210] text-sm text-[#211d1a] dark:text-[#f5f2ef] placeholder:text-[#9b9187] focus:bg-white dark:focus:bg-[#191613] focus:border-[#ff6b00] focus:ring-2 focus:ring-[#ff6b00]/20 focus:outline-none transition-colors"
                 />
                 {error && (
-                  <p className="mt-1.5 text-xs font-medium text-[#dc2626] dark:text-[#f87171]">
+                  <p role="alert" className="mt-1.5 text-xs font-medium text-[#dc2626] dark:text-[#f87171]">
                     {error}
                   </p>
                 )}
@@ -226,7 +248,7 @@ export function TaskModal() {
               {/* Priority */}
               <div>
                 <span className="block text-sm font-semibold text-[#211d1a] dark:text-[#e9e3dd] mb-2">
-                  Priority
+                  {t('tasks.priority')}
                 </span>
                 <div className="grid grid-cols-3 gap-2.5">
                   {PRIORITIES.map(({ value, dot }) => {
@@ -247,7 +269,7 @@ export function TaskModal() {
                           className={`h-2 w-2 rounded-full ${active ? 'bg-white' : dot}`}
                           aria-hidden="true"
                         />
-                        <span>{value}</span>
+                        <span>{t(`tasks.${value.toLowerCase()}`)}</span>
                       </button>
                     );
                   })}
@@ -258,7 +280,7 @@ export function TaskModal() {
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <span className="text-sm font-semibold text-[#211d1a] dark:text-[#e9e3dd]">
-                    Due Date &amp; Time
+                    {tr('tasks.dueDateAndTime', 'Due Date & Time')}
                   </span>
                   <div className="flex items-center gap-1">
                     <button
@@ -270,7 +292,7 @@ export function TaskModal() {
                           : 'text-[#6e655d] hover:text-[#211d1a] dark:text-[#a69d95] dark:hover:text-white'
                       }`}
                     >
-                      Today
+                      {tr('tasks.today', 'Today')}
                     </button>
                     <button
                       type="button"
@@ -281,7 +303,7 @@ export function TaskModal() {
                           : 'text-[#6e655d] hover:text-[#211d1a] dark:text-[#a69d95] dark:hover:text-white'
                       }`}
                     >
-                      Tomorrow
+                      {tr('tasks.tomorrow', 'Tomorrow')}
                     </button>
                     <button
                       type="button"
@@ -309,7 +331,7 @@ export function TaskModal() {
                     <input
                       id="task-due-date"
                       type="date"
-                      aria-label="Due Date"
+                      aria-label={t('tasks.dueDate')}
                       value={dueDate}
                       onChange={(e) => setDueDate(e.target.value)}
                       className="w-full h-11 pl-10 pr-3 rounded-xl border border-[#ebe3da] dark:border-[#38322d] bg-[#fcfaf8] dark:bg-[#141210] text-sm text-[#211d1a] dark:text-[#f5f2ef] focus:border-[#ff6b00] focus:ring-2 focus:ring-[#ff6b00]/20 focus:outline-none tabular-nums"
@@ -324,7 +346,7 @@ export function TaskModal() {
                     <input
                       id="task-due-time"
                       type="time"
-                      aria-label="Due Time"
+                      aria-label={t('tasks.dueTime')}
                       value={dueTime}
                       onChange={(e) => applyTimeSelection(e.target.value)}
                       className="w-full h-11 pl-10 pr-8 rounded-xl border border-[#ebe3da] dark:border-[#38322d] bg-[#fcfaf8] dark:bg-[#141210] text-sm text-[#211d1a] dark:text-[#f5f2ef] focus:border-[#ff6b00] focus:ring-2 focus:ring-[#ff6b00]/20 focus:outline-none tabular-nums"
@@ -333,7 +355,7 @@ export function TaskModal() {
                       <button
                         type="button"
                         onClick={() => applyTimeSelection('')}
-                        aria-label="Clear time"
+                        aria-label={tr('actions.clearTime', 'Clear time')}
                         className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-full inline-flex items-center justify-center text-[#7c7269] hover:text-[#211d1a] dark:hover:text-white cursor-pointer"
                       >
                         <X size={13} />
@@ -356,14 +378,14 @@ export function TaskModal() {
                     </span>
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-[#211d1a] dark:text-[#f5f2ef]">
-                        Ring Alarm Reminder
+                        {tr('tasks.ringAlarmReminder', 'Ring Alarm Reminder')}
                       </p>
                       <p className="text-[11px] text-[#7c7269] dark:text-[#a69d95] truncate">
                         {dueTime
                           ? alarmEnabled
-                            ? `Alarm set for ${dueTime}`
-                            : 'Alarm paused for this task'
-                          : 'Select a time or tap toggle (+15m)'}
+                            ? tr('tasks.alarmSetFor', 'Alarm set for {{time}}', { time: dueTime })
+                            : tr('tasks.alarmPaused', 'Alarm paused for this task')
+                          : tr('tasks.alarmSelectTimeHint', 'Select a time or tap toggle (+15m)')}
                       </p>
                     </div>
                   </div>
@@ -375,19 +397,19 @@ export function TaskModal() {
                         unlockAlarmAudio();
                         playAlarmChime();
                       }}
-                      title="Test alarm sound"
-                      aria-label="Test alarm sound"
+                      title={tr('tasks.testAlarmSound', 'Test alarm sound')}
+                      aria-label={tr('tasks.testAlarmSound', 'Test alarm sound')}
                       className="h-8 px-2.5 rounded-lg border border-[#ebe3da] dark:border-[#302b27] text-[11px] font-semibold text-[#5c534c] dark:text-[#cfc6be] hover:text-[#ff6b00] hover:border-[#ff6b00]/40 inline-flex items-center gap-1 transition-colors cursor-pointer"
                     >
                       <Volume2 size={13} />
-                      <span>Test</span>
+                      <span>{tr('actions.test', 'Test')}</span>
                     </button>
 
                     <button
                       type="button"
                       role="switch"
                       aria-checked={Boolean(alarmEnabled && dueTime)}
-                      aria-label="Toggle task alarm"
+                      aria-label={tr('tasks.toggleTaskAlarm', 'Toggle task alarm')}
                       onClick={handleToggleAlarm}
                       className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
                         alarmEnabled && dueTime
@@ -408,14 +430,14 @@ export function TaskModal() {
               {/* Optional Note */}
               <div>
                 <label htmlFor="task-notes-input" className="sr-only">
-                  Notes (optional)
+                  {tr('tasks.notesOptional', 'Notes (optional)')}
                 </label>
                 <input
                   id="task-notes-input"
                   type="text"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Optional note or description..."
+                  placeholder={t('tasks.description')}
                   className="w-full h-10 px-4 rounded-xl border border-[#ebe3da] dark:border-[#38322d] bg-[#fcfaf8] dark:bg-[#141210] text-xs sm:text-sm text-[#211d1a] dark:text-[#f5f2ef] placeholder:text-[#9b9187] focus:bg-white dark:focus:bg-[#191613] focus:border-[#ff6b00] focus:outline-none transition-colors"
                 />
               </div>
@@ -426,7 +448,11 @@ export function TaskModal() {
                 disabled={isSubmittingTask}
                 className="w-full h-12 rounded-xl bg-[#ff6b00] hover:bg-[#e85d04] disabled:opacity-60 text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer"
               >
-                {isSubmittingTask ? 'Saving...' : editingTask ? 'Save Changes' : 'Add Task'}
+                {isSubmittingTask
+                  ? t('messages.saving')
+                  : editingTask
+                  ? t('actions.saveChanges')
+                  : t('actions.addTask')}
               </button>
             </form>
           </motion.div>
