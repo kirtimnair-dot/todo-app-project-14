@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, LogOut, Moon, RotateCcw, Server, Sun, Trash2 } from 'lucide-react';
 import { useTasks } from '../context/TaskContext';
+import { useLanguage } from '../context/LanguageContext.jsx';
 import { AccentTheme, Priority } from '../types';
 import { API_BASE_URL } from '../lib/api';
 
@@ -29,6 +30,11 @@ export function Settings() {
     logout,
   } = useTasks();
 
+  const { language, setLanguage, t } = useLanguage() as {
+    language: string;
+    setLanguage: (lang: string) => void;
+    t: (key: string, params?: Record<string, unknown>) => string;
+  };
   const navigate = useNavigate();
 
   const [name, setName] = useState(user?.name || 'Namit Yadav');
@@ -59,7 +65,7 @@ export function Settings() {
     <div className="max-w-3xl space-y-6">
       <div>
         <h1 className="text-2xl sm:text-[30px] font-display font-bold tracking-tight text-[#211d1a] dark:text-[#f5f2ef]">
-          Settings
+        {t('nav.settings')}
         </h1>
         <p className="mt-1 text-sm text-[#6e655d] dark:text-[#a69d95]">
           Manage your profile, theme appearance, and task workspace preferences
@@ -89,7 +95,7 @@ export function Settings() {
               htmlFor="settings-name"
               className="block text-xs font-semibold text-[#4d453f] dark:text-[#cfc6be] mb-1.5"
             >
-              Display Name
+             {t('auth.name')}
             </label>
             <input
               id="settings-name"
@@ -105,7 +111,7 @@ export function Settings() {
               htmlFor="settings-email"
               className="block text-xs font-semibold text-[#4d453f] dark:text-[#cfc6be] mb-1.5"
             >
-              Email Address
+              {t('auth.email')}
             </label>
             <input
               id="settings-email"
@@ -135,7 +141,7 @@ export function Settings() {
                       : 'bg-[#f6f1ec] text-[#4d453f] hover:bg-[#ede4db] dark:bg-[#2a2521] dark:text-[#d5cdc5]'
                   }`}
                 >
-                  {item}
+                 {t('tasks.' + item.toLowerCase())}
                 </button>
               );
             })}
@@ -147,10 +153,46 @@ export function Settings() {
             type="submit"
             className="h-10 px-5 rounded-xl bg-[#ff6b00] hover:bg-[#e85d04] text-white text-sm font-semibold transition-colors cursor-pointer"
           >
-            Save Changes
+            {t('actions.saveChanges')}
           </button>
         </div>
       </form>
+      {/* Language Switcher */}
+   <section className="rounded-2xl bg-white dark:bg-[#1e1b18] border border-[#efe7df] dark:border-[#2e2924] p-6 space-y-4">
+     <div>
+       <h2 className="text-base font-display font-bold text-[#211d1a] dark:text-[#f5f2ef]">
+         {t('nav.languageLabel')}
+       </h2>
+       <p className="text-xs text-[#7c7269] dark:text-[#a69d95] mt-0.5">
+         English · हिन्दी · मराठी
+       </p>
+     </div>
+     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+       {[
+         { code: 'en', label: 'English' },
+         { code: 'hi', label: 'हिन्दी' },
+         { code: 'mr', label: 'मराठी' },
+       ].map((lang) => {
+         const active = language === lang.code;
+         return (
+           <button
+             key={lang.code}
+             type="button"
+             onClick={() => setLanguage(lang.code)}
+             className={
+               'h-11 px-4 rounded-xl border text-sm font-semibold transition-all cursor-pointer flex items-center justify-between ' +
+               (active
+                 ? 'border-[#ff6b00] bg-[#fff4e9] dark:bg-[#2c2017] text-[#ff6b00]'
+                 : 'border-[#ebe3da] dark:border-[#302b27] text-[#4d453f] dark:text-[#d5cdc5] hover:border-[#ff6b00]/40')
+             }
+           >
+             <span>{lang.label}</span>
+             {active && <Check size={16} className="text-[#ff6b00]" />}
+           </button>
+         );
+       })}
+     </div>
+   </section>
 
       {/* Appearance Theme & Accent Swatches (BUG-003 fixed) */}
       <section className="rounded-2xl bg-white dark:bg-[#1e1b18] border border-[#efe7df] dark:border-[#2e2924] p-6 shadow-xs space-y-5">
