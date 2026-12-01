@@ -39,7 +39,7 @@ const { t } = useLanguage() as { t: (key: string, params?: Record<string, unknow
     user?.role === 'admin'
       ? [
           ...BASE_NAV_ITEMS.slice(0, 3),
-          { to: '/admin', label: 'nav.', icon: ShieldCheck },
+          { to: '/admin', label: 'nav.admin', icon: ShieldCheck },
           BASE_NAV_ITEMS[3],
         ]
       : BASE_NAV_ITEMS;
