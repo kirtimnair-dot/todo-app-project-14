@@ -1,0 +1,78 @@
+{
+  "app": {
+    "title": "",
+    "tagline": ""
+  },
+  "nav": {
+    "dashboard": "",
+    "tasks": "",
+    "calendar": "",
+    "admin": "",
+    "settings": "",
+    "logout": "",
+    "login": "",
+    "register": "",
+    "languageLabel": ""
+  },
+  "actions": {
+    "add": "",
+    "addTask": "",
+    "edit": "",
+    "delete": "",
+    "save": "",
+    "saveChanges": "",
+    "cancel": "",
+    "close": "",
+    "filter": "",
+    "search": "",
+    "clear": "",
+    "clearCompleted": "",
+    "quickAdd": ""
+  },
+  "tasks": {
+    "title": "",
+    "description": "",
+    "priority": "",
+    "high": "",
+    "medium": "",
+    "low": "",
+    "dueDate": "",
+    "dueTime": "",
+    "status": "",
+    "all": "",
+    "pending": "",
+    "completed": "",
+    "emptyState": "",
+    "emptySubtitle": "",
+    "estimatedMinutes": "",
+    "priorityOrder": "",
+    "searchPlaceholder": "",
+    "quickAddPlaceholder": "",
+    "count": ""
+  },
+  "auth": {
+    "name": "",
+    "email": "",
+    "password": "",
+    "loginTitle": "",
+    "loginSubtitle": "",
+    "registerTitle": "",
+    "registerSubtitle": "",
+    "submitLogin": "",
+    "submitRegister": "",
+    "demoUser": "",
+    "demoAdmin": "",
+    "switchToRegister": "",
+    "switchToLogin": ""
+  },
+  "messages": {
+    "taskAdded": "",
+    "taskUpdated": "",
+    "taskDeleted": "",
+    "errorGeneric": "",
+    "loading": "",
+    "signingIn": "",
+    "creatingAccount": "",
+    "saving": ""
+  }
+}

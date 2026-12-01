@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { LanguageProvider } from './context/LanguageContext.jsx';
 import { TaskProvider, useTasks } from './context/TaskContext';
 import { AppShell } from './components/AppShell';
 import { Login } from './pages/Login';
@@ -35,33 +36,35 @@ function DefaultRedirect() {
 
 export default function App() {
   return (
-    <TaskProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route
-            element={
-              <ProtectedRoute>
-                <AppShell />
-              </ProtectedRoute>
-            }
-          >
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/tasks" element={<Tasks />} />
-            <Route path="/calendar" element={<Calendar />} />
+    <LanguageProvider>
+      <TaskProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<Login />} />
             <Route
-              path="/admin"
               element={
-                <AdminRoute>
-                  <Admin />
-                </AdminRoute>
+                <ProtectedRoute>
+                  <AppShell />
+                </ProtectedRoute>
               }
-            />
-            <Route path="/settings" element={<Settings />} />
-          </Route>
-          <Route path="*" element={<DefaultRedirect />} />
-        </Routes>
-      </BrowserRouter>
-    </TaskProvider>
+            >
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/tasks" element={<Tasks />} />
+              <Route path="/calendar" element={<Calendar />} />
+              <Route
+                path="/admin"
+                element={
+                  <AdminRoute>
+                    <Admin />
+                  </AdminRoute>
+                }
+              />
+              <Route path="/settings" element={<Settings />} />
+            </Route>
+            <Route path="*" element={<DefaultRedirect />} />
+          </Routes>
+        </BrowserRouter>
+      </TaskProvider>
+    </LanguageProvider>
   );
 }

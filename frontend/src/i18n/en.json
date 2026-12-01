@@ -1,0 +1,78 @@
+{
+  "app": {
+    "title": "TO-DO APP",
+    "tagline": "Plan. Organize. Get Things Done."
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "tasks": "My Tasks",
+    "calendar": "Calendar",
+    "admin": "Admin Panel",
+    "settings": "Settings",
+    "logout": "Log Out",
+    "login": "Sign In",
+    "register": "Create Account",
+    "languageLabel": "Language"
+  },
+  "actions": {
+    "add": "Add",
+    "addTask": "Add Task",
+    "edit": "Edit Task",
+    "delete": "Delete",
+    "save": "Save",
+    "saveChanges": "Save Changes",
+    "cancel": "Cancel",
+    "close": "Close",
+    "filter": "Filter",
+    "search": "Search",
+    "clear": "Clear",
+    "clearCompleted": "Clear Completed",
+    "quickAdd": "Quick Add"
+  },
+  "tasks": {
+    "title": "Task Title",
+    "description": "Optional note or description...",
+    "priority": "Priority",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low",
+    "dueDate": "Due Date",
+    "dueTime": "Due Time",
+    "status": "Status",
+    "all": "All",
+    "pending": "Pending",
+    "completed": "Completed",
+    "emptyState": "No tasks yet",
+    "emptySubtitle": "Add your first task to build daily momentum.",
+    "estimatedMinutes": "Estimated Time (min)",
+    "priorityOrder": "Task Order #",
+    "searchPlaceholder": "Search tasks...",
+    "quickAddPlaceholder": "Quick add a task and select a date...",
+    "count": "{{count}} tasks"
+  },
+  "auth": {
+    "name": "Full Name",
+    "email": "Email Address",
+    "password": "Password",
+    "loginTitle": "Welcome Back",
+    "loginSubtitle": "Sign in to continue",
+    "registerTitle": "Create Account",
+    "registerSubtitle": "Start organizing your tasks",
+    "submitLogin": "Sign In",
+    "submitRegister": "Create Account",
+    "demoUser": "Continue with Demo User",
+    "demoAdmin": "Fill Admin Demo",
+    "switchToRegister": "Don't have an account? Sign up",
+    "switchToLogin": "Already have an account? Sign in"
+  },
+  "messages": {
+    "taskAdded": "Task added successfully.",
+    "taskUpdated": "Task updated successfully.",
+    "taskDeleted": "Task deleted successfully.",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "loading": "Loading...",
+    "signingIn": "Signing in...",
+    "creatingAccount": "Creating account...",
+    "saving": "Saving..."
+  }
+}
