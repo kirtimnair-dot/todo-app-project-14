@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Brand } from './Brand';
 import { useTasks } from '../context/TaskContext';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 interface SidebarProps {
   mobileOpen: boolean;
@@ -21,14 +22,15 @@ interface SidebarProps {
 }
 
 const BASE_NAV_ITEMS = [
-  { to: '/dashboard', label: 'Dashboard', icon: Home },
-  { to: '/tasks', label: 'My Tasks', icon: CheckSquare },
-  { to: '/calendar', label: 'Calendar', icon: Calendar },
-  { to: '/settings', label: 'Settings', icon: Settings },
+  { to: '/dashboard', label: 'nav.dashboard', icon: Home },
+  { to: '/tasks', label: 'nav.tasks', icon: CheckSquare },
+  { to: '/calendar', label: 'nav.calendar', icon: Calendar },
+  { to: '/settings', label: 'nav.settings', icon: Settings },
 ];
 
 export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
   const { user, stats, theme, toggleTheme, logout } = useTasks();
+const { t } = useLanguage() as { t: (key: string, params?: Record<string, unknown>) => string };
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -37,7 +39,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
     user?.role === 'admin'
       ? [
           ...BASE_NAV_ITEMS.slice(0, 3),
-          { to: '/admin', label: 'Admin Panel', icon: ShieldCheck },
+          { to: '/admin', label: 'nav.', icon: ShieldCheck },
           BASE_NAV_ITEMS[3],
         ]
       : BASE_NAV_ITEMS;
@@ -99,7 +101,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
               <>
                 <span className="flex items-center gap-3">
                   <Icon size={18} strokeWidth={isActive ? 2.25 : 1.9} className="shrink-0" />
-                  <span>{label}</span>
+                  <span>{t(label)}</span>
                 </span>
                 {to === '/tasks' && stats.pending > 0 && (
                   <span
@@ -134,7 +136,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
               className="w-full flex items-center gap-2.5 px-3 h-9 rounded-lg text-xs font-medium text-[#e3dcd5] hover:bg-white/8 transition-colors cursor-pointer"
             >
               <Settings size={14} />
-              <span>Account Settings</span>
+              <span>{t('nav.settings')}</span>
             </button>
             <button
               type="button"
@@ -153,7 +155,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
               className="w-full flex items-center gap-2.5 px-3 h-9 rounded-lg text-xs font-medium text-[#f87171] hover:bg-[#3a1d1d] transition-colors mt-0.5 cursor-pointer"
             >
               <LogOut size={14} />
-              <span>Sign Out</span>
+              <span>{t('nav.logout')}</span>
             </button>
           </div>
         )}
