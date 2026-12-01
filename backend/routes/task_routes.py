@@ -1,3 +1,4 @@
+import json
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
@@ -15,6 +16,14 @@ def format_task(task_dict):
         formatted["due_date"] = formatted["due_date"].isoformat()
     if formatted.get("created_at") and hasattr(formatted["created_at"], "isoformat"):
         formatted["created_at"] = formatted["created_at"].isoformat()
+        raw_tags = formatted.get("tags")
+    if isinstance(raw_tags, str):
+        try:
+            formatted["tags"] = json.loads(raw_tags)
+        except Exception:
+            formatted["tags"] = []
+    elif not isinstance(raw_tags, list):
+        formatted["tags"] = []
     return formatted
 
 

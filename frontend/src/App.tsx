@@ -8,6 +8,7 @@ import { Tasks } from './pages/Tasks';
 import { Calendar } from './pages/Calendar';
 import { Admin } from './pages/Admin';
 import { Settings } from './pages/Settings';
+import { AITagger } from './pages/AITagger';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user } = useTasks();
@@ -49,6 +50,7 @@ export default function App() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/tasks" element={<Tasks />} />
             <Route path="/calendar" element={<Calendar />} />
+            <Route path="/ai-tagger" element={<AITagger />} />
             <Route
               path="/admin"
               element={

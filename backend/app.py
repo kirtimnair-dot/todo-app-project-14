@@ -6,6 +6,7 @@ from routes.admin_routes import admin_bp
 
 from config import Config
 from routes.auth_routes import auth_bp
+from routes.ai_tagger_routes import ai_tagger_bp
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -23,6 +24,7 @@ jwt = JWTManager(app)
 # Register authentication and resource routes
 app.register_blueprint(auth_bp, url_prefix="/api/auth")
 app.register_blueprint(task_bp, url_prefix="/api")
+app.register_blueprint(ai_tagger_bp, url_prefix="/api")
 app.register_blueprint(admin_bp, url_prefix="/api/admin")
 
 

@@ -160,3 +160,39 @@ export const taskAPI = {
     });
   },
 };
+// AI Task Tagger APIs
+export interface AIProviderTagResult {
+  status: "success" | "error";
+  model: string;
+  response_time_ms?: number;
+  tags: string[];
+  error?: string;
+}
+
+export interface SuggestTagsResponse {
+  groq?: AIProviderTagResult;
+  gemini?: AIProviderTagResult;
+}
+
+export const aiTaggerAPI = {
+  suggestTags: async (payload: {
+    title: string;
+    description?: string;
+    provider: "groq" | "gemini" | "both";
+    existing_tags?: string[];
+  }): Promise<SuggestTagsResponse> => {
+    return apiRequest<SuggestTagsResponse>("/api/ai/suggest-tags", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  acceptTag: async (
+    taskId: string | number,
+    tag: string
+  ): Promise<{ task_id: number; tags: string[] }> => {
+    return apiRequest<{ task_id: number; tags: string[] }>("/api/ai/accept-tag", {
+      method: "POST",
+      body: JSON.stringify({ task_id: Number(taskId), tag }),
+    });
+  },
+};

@@ -14,6 +14,7 @@ export interface Task {
   id: string;
   title: string;
   notes?: string;
+  tags?: string[];
   priority: Priority;
   dueDate: string; // YYYY-MM-DD
   dueTime?: string; // HH:mm

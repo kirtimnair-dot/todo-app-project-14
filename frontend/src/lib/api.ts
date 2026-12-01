@@ -19,13 +19,14 @@ export class ApiError extends Error {
 
 interface RawBackendTask {
   id: number | string;
-  user_id?: number;
+  user_id?: number;                                                      
   title: string;
   description?: string | null;
   status: 'pending' | 'completed';
   priority: 'low' | 'medium' | 'high';
   due_date?: string | null;
   created_at?: string;
+  tags?: string[];
 }
 
 function mapPriorityToUi(priority?: string): Priority {
@@ -43,6 +44,7 @@ export function mapTaskFromBackend(raw: RawBackendTask): Task {
     id,
     title: raw.title,
     notes: raw.description || undefined,
+    tags: Array.isArray(raw.tags) ? raw.tags : [],
     priority: mapPriorityToUi(raw.priority),
     dueDate: normalizeApiDate(raw.due_date),
     dueTime: reminder?.dueTime,

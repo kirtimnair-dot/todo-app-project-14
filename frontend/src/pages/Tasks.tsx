@@ -24,6 +24,12 @@ export function Tasks() {
 
   const [statusFilter, setStatusFilter] = useState<TaskFilter>('all');
   const [priorityFilter, setPriorityFilter] = useState<'All' | Priority>('All');
+  const [tagFilter, setTagFilter] = useState<string>('All');
+  const allTags = useMemo(() => {
+    const set = new Set<string>();
+    tasks.forEach((t) => (t.tags || []).forEach((tag) => set.add(tag)));
+    return Array.from(set);
+  }, [tasks]);
   const [sortBy, setSortBy] = useState<SortOption>('dueDate');
   const [quickTitle, setQuickTitle] = useState('');
 
@@ -35,6 +41,7 @@ export function Tasks() {
         if (statusFilter === 'pending' && task.completed) return false;
         if (statusFilter === 'completed' && !task.completed) return false;
         if (priorityFilter !== 'All' && task.priority !== priorityFilter) return false;
+        if (tagFilter !== 'All' && !(task.tags || []).includes(tagFilter)) return false;
         if (q) {
           const matchesTitle = task.title.toLowerCase().includes(q);
           const matchesNotes = task.notes?.toLowerCase().includes(q);
@@ -55,7 +62,8 @@ export function Tasks() {
         }
         return dueA.localeCompare(dueB);
       });
-  }, [tasks, searchQuery, statusFilter, priorityFilter, sortBy]);
+  }, [tasks, searchQuery, statusFilter, priorityFilter, tagFilter, sortBy]);
+
 
   const filterTabs: { id: TaskFilter; label: string; count: number }[] = [
     { id: 'all', label: 'All', count: stats.total },
@@ -197,6 +205,21 @@ export function Tasks() {
               <option value="Medium">Medium Priority</option>
               <option value="Low">Low Priority</option>
             </select>
+           {allTags.length > 0 && (
+       <select
+         aria-label="Filter by tag"
+         value={tagFilter}
+         onChange={(e) => setTagFilter(e.target.value)}
+         className="h-9 px-3 rounded-full border border-[#ebe3da] dark:border-[#302b27] bg-white dark:bg-[#221e1b] text-xs font-medium"
+       >
+         <option value="All">All Tags</option>
+         {allTags.map((tag) => (
+           <option key={tag} value={tag}>
+             #{tag}
+           </option>
+         ))}
+       </select>
+     )} 
 
             <select
               aria-label="Sort tasks"
