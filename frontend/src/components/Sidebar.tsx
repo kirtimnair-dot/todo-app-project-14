@@ -4,6 +4,7 @@ import {
   Calendar,
   CheckSquare,
   ChevronUp,
+  Globe,
   Home,
   LogOut,
   Moon,
@@ -28,12 +29,27 @@ const BASE_NAV_ITEMS = [
   { to: '/settings', label: 'nav.settings', icon: Settings },
 ];
 
+const LANGUAGE_OPTIONS = [
+  { code: 'en', label: 'English' },
+  { code: 'hi', label: 'हिंदी' },
+  { code: 'mr', label: 'मराठी' },
+] as const;
+
 export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
   const { user, stats, theme, toggleTheme, logout } = useTasks();
-const { t } = useLanguage() as { t: (key: string, params?: Record<string, unknown>) => string };
+  const { language, setLanguage, t, supportedLanguages } = useLanguage() as {
+    language: string;
+    setLanguage: (lang: string) => void;
+    t: (key: string, params?: Record<string, unknown>) => string;
+    supportedLanguages: string[];
+  };
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+
+  const availableLanguages = LANGUAGE_OPTIONS.filter((opt) =>
+    supportedLanguages.includes(opt.code)
+  );
 
   const navItems =
     user?.role === 'admin'
@@ -75,7 +91,7 @@ const { t } = useLanguage() as { t: (key: string, params?: Record<string, unknow
         <button
           type="button"
           onClick={onCloseMobile}
-          aria-label="Close navigation menu"
+          aria-label={t('actions.closeMenu')}
           className="lg:hidden h-10 w-10 inline-flex items-center justify-center rounded-xl text-[#a69d95] hover:text-white hover:bg-white/10 transition-colors"
         >
           <X size={20} />
@@ -118,6 +134,38 @@ const { t } = useLanguage() as { t: (key: string, params?: Record<string, unknow
         ))}
       </nav>
 
+      {/* Language Switcher */}
+      <div className="px-3.5 pb-3 pt-2 border-t border-white/8">
+        <div className="flex items-center gap-1.5 px-1 mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#8f857b]">
+          <Globe size={12} className="shrink-0" />
+          <span>{t('nav.languageLabel')}</span>
+        </div>
+        <div
+          role="group"
+          aria-label={t('nav.languageLabel')}
+          className="grid grid-cols-3 gap-1 rounded-xl bg-[#100e0d] p-1 border border-white/6"
+        >
+          {availableLanguages.map((lang) => {
+            const active = language === lang.code;
+            return (
+              <button
+                key={lang.code}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setLanguage(lang.code)}
+                className={`h-8 px-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer truncate ${
+                  active
+                    ? 'bg-[#ff6b00] text-white font-semibold shadow-[0_2px_8px_rgba(255,107,0,0.3)]'
+                    : 'text-[#b5ada6] hover:text-white hover:bg-white/6'
+                }`}
+              >
+                {lang.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Bottom User Profile */}
       <div ref={menuRef} className="relative px-3.5 pb-5 pt-3 border-t border-white/8">
         {menuOpen && (
@@ -147,7 +195,9 @@ const { t } = useLanguage() as { t: (key: string, params?: Record<string, unknow
               className="w-full flex items-center gap-2.5 px-3 h-9 rounded-lg text-xs font-medium text-[#e3dcd5] hover:bg-white/8 transition-colors cursor-pointer"
             >
               {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
-              <span>{theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}</span>
+              <span>
+                {t(theme === 'dark' ? 'nav.switchToLightMode' : 'nav.switchToDarkMode')}
+              </span>
             </button>
             <button
               type="button"
