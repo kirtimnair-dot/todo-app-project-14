@@ -12,7 +12,10 @@
     "logout": "Log Out",
     "login": "Sign In",
     "register": "Create Account",
-    "languageLabel": "Language"
+    "languageLabel": "Language",
+    "notifications": "Notifications",
+    "switchToLightMode": "Switch to light mode",
+    "switchToDarkMode": "Switch to dark mode"
   },
   "actions": {
     "add": "Add",
@@ -27,7 +30,25 @@
     "search": "Search",
     "clear": "Clear",
     "clearCompleted": "Clear Completed",
-    "quickAdd": "Quick Add"
+    "quickAdd": "Quick Add",
+    "refresh": "Refresh",
+    "viewAll": "View all",
+    "openMyTasks": "Open My Tasks",
+    "markDone": "Mark Done",
+    "snoozeFiveMinutes": "Snooze 5m",
+    "testAlarm": "Test",
+    "signOut": "Sign Out",
+    "resetSampleTasks": "Reset Sample Tasks",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "clearSearch": "Clear search",
+    "continueWithGoogle": "Continue with Google",
+    "or": "or",
+    "dismissAlarm": "Dismiss alarm",
+    "closeMenu": "Close navigation menu",
+    "closeModal": "Close modal",
+    "clearTime": "Clear time",
+    "addTaskForDate": "Add task for date"
   },
   "tasks": {
     "title": "Task Title",
@@ -48,7 +69,26 @@
     "priorityOrder": "Task Order #",
     "searchPlaceholder": "Search tasks...",
     "quickAddPlaceholder": "Quick add a task and select a date...",
-    "count": "{{count}} tasks"
+    "count": "{{count}} tasks",
+    "allPriorities": "All Priorities",
+    "highPriority": "High Priority",
+    "mediumPriority": "Medium Priority",
+    "lowPriority": "Low Priority",
+    "recentlyAdded": "Recently Added",
+    "quickAddTodayPlaceholder": "Quick add a task for today and press Enter...",
+    "quickAddToday": "Quick add a task for today",
+    "user": "User",
+    "email": "Email",
+    "role": "Role",
+    "owner": "Owner",
+    "systemStatistics": "System statistics",
+    "summaryStatistics": "Task summary statistics",
+    "completionProgress": "Completion Progress",
+    "administratorConsole": "Administrator Console",
+    "searchTasks": "Search tasks...",
+    "markPending": "Mark pending",
+    "completeTask": "Complete task",
+    "deleteTask": "Delete task"
   },
   "auth": {
     "name": "Full Name",
@@ -63,7 +103,14 @@
     "demoUser": "Continue with Demo User",
     "demoAdmin": "Fill Admin Demo",
     "switchToRegister": "Don't have an account? Sign up",
-    "switchToLogin": "Already have an account? Sign in"
+    "switchToLogin": "Already have an account? Sign in",
+    "invalidEmail": "Please enter a valid email address.",
+    "nameRequired": "Please enter your full name.",
+    "passwordMin8": "Password must be at least 8 characters.",
+    "passwordMin4": "Password must be at least 4 characters.",
+    "passwordEightPlus": "Password (8+ characters)",
+    "hidePassword": "Hide password",
+    "showPassword": "Show password"
   },
   "messages": {
     "taskAdded": "Task added successfully.",
@@ -73,6 +120,9 @@
     "loading": "Loading...",
     "signingIn": "Signing in...",
     "creatingAccount": "Creating account...",
-    "saving": "Saving..."
+    "saving": "Saving...",
+    "authenticationFailed": "Authentication failed.",
+    "taskTitleRequired": "Please enter a task title.",
+    "unableToSaveTask": "Unable to save task."
   }
 }
