@@ -158,41 +158,46 @@ export function Settings() {
         </div>
       </form>
       {/* Language Switcher */}
-   <section className="rounded-2xl bg-white dark:bg-[#1e1b18] border border-[#efe7df] dark:border-[#2e2924] p-6 space-y-4">
-     <div>
-       <h2 className="text-base font-display font-bold text-[#211d1a] dark:text-[#f5f2ef]">
-         {t('nav.languageLabel')}
-       </h2>
-       <p className="text-xs text-[#7c7269] dark:text-[#a69d95] mt-0.5">
-         English · हिन्दी · मराठी
-       </p>
-     </div>
-     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-       {[
-         { code: 'en', label: 'English' },
-         { code: 'hi', label: 'हिन्दी' },
-         { code: 'mr', label: 'मराठी' },
-       ].map((lang) => {
-         const active = language === lang.code;
-         return (
-           <button
-             key={lang.code}
-             type="button"
-             onClick={() => setLanguage(lang.code)}
-             className={
-               'h-11 px-4 rounded-xl border text-sm font-semibold transition-all cursor-pointer flex items-center justify-between ' +
-               (active
-                 ? 'border-[#ff6b00] bg-[#fff4e9] dark:bg-[#2c2017] text-[#ff6b00]'
-                 : 'border-[#ebe3da] dark:border-[#302b27] text-[#4d453f] dark:text-[#d5cdc5] hover:border-[#ff6b00]/40')
-             }
-           >
-             <span>{lang.label}</span>
-             {active && <Check size={16} className="text-[#ff6b00]" />}
-           </button>
-         );
-       })}
-     </div>
-   </section>
+      <section className="rounded-2xl bg-white dark:bg-[#1e1b18] border border-[#efe7df] dark:border-[#2e2924] p-6 shadow-xs space-y-4">
+        <div>
+          <h2 className="text-base font-display font-bold text-[#211d1a] dark:text-[#f5f2ef]">
+            {t('nav.languageLabel')}
+          </h2>
+          <p className="text-xs text-[#7c7269] dark:text-[#a69d95] mt-0.5">
+            English · हिंदी · मराठी
+          </p>
+        </div>
+        <div
+          className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+          role="group"
+          aria-label={t('nav.languageLabel')}
+        >
+          {[
+            { code: 'en', label: 'English' },
+            { code: 'hi', label: 'हिंदी' },
+            { code: 'mr', label: 'मराठी' },
+          ].map((lang) => {
+            const active = language === lang.code;
+            return (
+              <button
+                key={lang.code}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setLanguage(lang.code)}
+                className={
+                  'h-11 px-4 rounded-xl border text-sm font-semibold transition-all cursor-pointer flex items-center justify-between ' +
+                  (active
+                    ? 'border-[#ff6b00] bg-[#fff4e9] dark:bg-[#2c2017] text-[#ff6b00] shadow-xs'
+                    : 'border-[#ebe3da] dark:border-[#302b27] text-[#4d453f] dark:text-[#d5cdc5] hover:border-[#ff6b00]/40')
+                }
+              >
+                <span>{lang.label}</span>
+                {active && <Check size={16} className="text-[#ff6b00]" />}
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Appearance Theme & Accent Swatches (BUG-003 fixed) */}
       <section className="rounded-2xl bg-white dark:bg-[#1e1b18] border border-[#efe7df] dark:border-[#2e2924] p-6 shadow-xs space-y-5">
@@ -314,7 +319,9 @@ export function Settings() {
             className="h-10 px-4 rounded-xl border border-[#ebe3da] dark:border-[#302b27] text-sm font-medium text-[#211d1a] dark:text-[#f5f2ef] hover:bg-[#fffaf5] dark:hover:bg-[#26221e] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center gap-2 transition-colors cursor-pointer"
           >
             <Trash2 size={15} />
-            <span>Clear Completed ({stats.completed})</span>
+            <span>
+              {t('actions.clearCompleted')} ({stats.completed})
+            </span>
           </button>
 
           <button
@@ -323,7 +330,7 @@ export function Settings() {
             className="h-10 px-4 rounded-xl border border-[#ebe3da] dark:border-[#302b27] text-sm font-medium text-[#211d1a] dark:text-[#f5f2ef] hover:bg-[#fffaf5] dark:hover:bg-[#26221e] inline-flex items-center gap-2 transition-colors cursor-pointer"
           >
             <RotateCcw size={15} />
-            <span>Reset Sample Tasks</span>
+            <span>{t('actions.resetSampleTasks')}</span>
           </button>
 
           <button
@@ -332,7 +339,7 @@ export function Settings() {
             className="h-10 px-4 rounded-xl bg-[#fef2f2] dark:bg-[#3a1d1d] text-sm font-semibold text-[#dc2626] dark:text-[#f87171] hover:bg-[#fee2e2] dark:hover:bg-[#4b2323] inline-flex items-center gap-2 transition-colors ml-auto cursor-pointer"
           >
             <LogOut size={15} />
-            <span>Sign Out</span>
+            <span>{t('actions.signOut')}</span>
           </button>
         </div>
       </section>
