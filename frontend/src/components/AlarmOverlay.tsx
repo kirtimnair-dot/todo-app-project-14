@@ -1,10 +1,49 @@
 import { AlarmClock, Check, Clock, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTasks } from '../context/TaskContext';
-import { formatDueLabel, formatTimeLabel } from '../lib/date';
+import { useLanguage } from '../context/LanguageContext.jsx';
+import { addDays, formatTimeLabel, parseISODate, toISODate } from '../lib/date';
+
+const DATE_LOCALES: Record<string, string> = {
+  en: 'en-US',
+  hi: 'hi-IN',
+  mr: 'mr-IN',
+};
 
 export function AlarmOverlay() {
   const { activeAlarm, dismissAlarm, snoozeAlarm, completeAlarmTask } = useTasks();
+  const { language, t } = useLanguage() as {
+    language: string;
+    t: (key: string, params?: Record<string, unknown>) => string;
+  };
+
+  const tr = (
+    key: string,
+    fallback: string,
+    params?: Record<string, string | number>
+  ): string => {
+    const translated = t(key, params);
+    if (translated !== key) return translated;
+    if (!params) return fallback;
+    return fallback.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, token) =>
+      Object.prototype.hasOwnProperty.call(params, token) ? String(params[token]) : match
+    );
+  };
+
+  const formatAlarmDate = (iso: string) => {
+    if (!iso) return tr('tasks.noDate', 'No date');
+    const todayIso = toISODate(new Date());
+    const tomorrowIso = toISODate(addDays(new Date(), 1));
+    const yesterdayIso = toISODate(addDays(new Date(), -1));
+    if (iso === todayIso) return tr('tasks.today', 'Today');
+    if (iso === tomorrowIso) return tr('tasks.tomorrow', 'Tomorrow');
+    if (iso === yesterdayIso) return tr('tasks.yesterday', 'Yesterday');
+    return parseISODate(iso).toLocaleDateString(DATE_LOCALES[language] || 'en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+    });
+  };
 
   return (
     <AnimatePresence>
@@ -37,7 +76,7 @@ export function AlarmOverlay() {
                 </div>
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-[#ff6b00]">
-                    Task Alarm Ringing
+                    {tr('tasks.alarmRinging', 'Task Alarm Ringing')}
                   </span>
                   <h2
                     id="alarm-dialog-title"
@@ -51,7 +90,7 @@ export function AlarmOverlay() {
               <button
                 type="button"
                 onClick={dismissAlarm}
-                aria-label="Dismiss alarm"
+                aria-label={tr('tasks.dismissAlarm', 'Dismiss alarm')}
                 className="h-8 w-8 rounded-full inline-flex items-center justify-center text-[#7c7269] hover:text-[#211d1a] hover:bg-[#f7f1eb] dark:hover:text-white dark:hover:bg-[#2a2521] transition-colors shrink-0 cursor-pointer"
               >
                 <X size={18} />
@@ -65,11 +104,13 @@ export function AlarmOverlay() {
                   <span>
                     {activeAlarm.dueTime
                       ? formatTimeLabel(activeAlarm.dueTime)
-                      : formatDueLabel(activeAlarm.dueDate)}
+                      : formatAlarmDate(activeAlarm.dueDate)}
                   </span>
                 </span>
                 <span className="px-2 py-0.5 rounded-md bg-[#ffe5cc] dark:bg-[#362316] text-[#e85d04] dark:text-[#ff8a32]">
-                  {activeAlarm.priority} Priority
+                  {tr('tasks.priorityBadge', '{{priority}} Priority', {
+                    priority: t(`tasks.${activeAlarm.priority.toLowerCase()}`),
+                  })}
                 </span>
               </div>
               {activeAlarm.notes && (
@@ -86,7 +127,7 @@ export function AlarmOverlay() {
                 className="h-11 px-4 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Check size={16} strokeWidth={2.5} />
-                <span>Mark Done</span>
+                <span>{tr('actions.markDone', 'Mark Done')}</span>
               </button>
 
               <button
@@ -95,7 +136,7 @@ export function AlarmOverlay() {
                 className="h-11 px-4 rounded-xl bg-[#fff4e9] dark:bg-[#2c2017] hover:bg-[#ffe5cc] dark:hover:bg-[#3a281b] text-[#e85d04] dark:text-[#ff8a32] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Clock size={15} />
-                <span>Snooze 5m</span>
+                <span>{tr('actions.snooze5m', 'Snooze 5m')}</span>
               </button>
 
               <button
@@ -103,7 +144,7 @@ export function AlarmOverlay() {
                 onClick={dismissAlarm}
                 className="h-11 px-4 rounded-xl border border-[#ebe3da] dark:border-[#302b27] text-[#211d1a] dark:text-[#f5f2ef] hover:bg-[#fcfaf8] dark:hover:bg-[#26221e] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
               >
-                Dismiss
+                {tr('actions.dismiss', 'Dismiss')}
               </button>
             </div>
           </motion.div>
