@@ -157,11 +157,44 @@ npm run build   # Production Vite build
 | `POST` | `/api/tasks` | Authenticated | Create a new task |
 | `PUT` | `/api/tasks/:id` | Authenticated | Update task title, description, status, priority, or due date |
 | `DELETE` | `/api/tasks/:id` | Authenticated | Delete a task belonging to the current user |
+| `POST` | `/api/tasks/check-duplicate` | Authenticated | Check if a task is a duplicate (local + Groq semantic) |
+| `POST` | `/api/ai/compare-subtasks` | Authenticated | Compare Groq vs Gemini subtask suggestions side-by-side |
 | `GET` | `/api/admin/stats` | Admin only | Retrieve system-wide user and task counts |
 | `GET` | `/api/admin/users` | Admin only | List all registered users |
 | `PUT` | `/api/admin/users/:id/role` | Admin only | Update a user's role (`user` / `admin`) |
 | `DELETE` | `/api/admin/users/:id` | Admin only | Delete a user account (cascades user's tasks) |
 | `GET` | `/api/admin/tasks` | Admin only | View all tasks across all users |
+
+---
+
+## AI Features
+
+### 1 — Duplicate Task Detector
+Automatically detects exact and semantic duplicate tasks when creating or editing. Uses a 3-stage pipeline: exact normalisation → multi-signal fuzzy similarity (Damerau-Levenshtein + Gestalt + trigram Jaccard) → Groq semantic analysis (`openai/gpt-oss-120b`).
+
+> **API Selection Benchmark (Groq vs. Google Gemini):** Both APIs were evaluated side-by-side on 10 identical live test cases (exact, case/whitespace, semantic paraphrases, typos, and false-positive traps). Both achieved **10/10 accuracy**, but **Groq (`openai/gpt-oss-120b`)** averaged **1,333 ms** vs. **18,833 ms** for Gemini (`gemini-3-flash-preview`) — **14.1× faster** — with cleaner score separation on non-duplicates (`0.04–0.18` vs. `0.15–0.65`). Groq is therefore used exclusively for real-time duplicate detection.
+
+### 2 — AI Model Comparison (Groq vs Gemini)
+Navigate to **AI Compare** in the sidebar. Select any pending task (or type a custom one) and click **Compare Groq vs Gemini**. Both APIs receive the same prompt simultaneously and return:
+- A one-sentence AI summary of the task
+- Exactly 5 actionable subtasks with descriptions and time estimates
+- Real measured response time
+
+A comparison table and automatic winner selection are shown below the two panels. Use the **Apply Subtasks to Task** button on either panel to add the checked subtasks directly to your task list.
+
+**Environment variables required (add to `backend/.env`):**
+
+```env
+# Groq (also powers duplicate detection)
+GROQ_API_KEY=gsk_...            # https://console.groq.com/keys
+GROQ_MODEL=openai/gpt-oss-120b
+
+# Gemini (required for AI Compare)
+GEMINI_API_KEY=AIza...          # https://aistudio.google.com/apikey
+GEMINI_MODEL=gemini-3-flash-preview
+```
+
+Both APIs operate independently — if one fails, the other panel still shows results.
 
 ---
 

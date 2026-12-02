@@ -9,6 +9,8 @@ import {
   requestAlarmNotificationPermission,
   unlockAlarmAudio,
 } from '../lib/alarm';
+import { DuplicateWarning } from './DuplicateWarning';
+import { useDuplicateDetector } from '../hooks/useDuplicateDetector';
 
 const PRIORITIES: { value: Priority; dot: string }[] = [
   { value: 'High', dot: 'bg-[#ef4444]' },
@@ -35,8 +37,24 @@ export function TaskModal() {
   const [dueTime, setDueTime] = useState('');
   const [alarmEnabled, setAlarmEnabled] = useState(false);
   const [error, setError] = useState('');
+  const [isCheckingBeforeSave, setIsCheckingBeforeSave] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const {
+    duplicateState,
+    checkNow,
+    dismissForEditing,
+    resetDuplicateState,
+    isCurrentInputChecked,
+  } = useDuplicateDetector({
+    enabled: isModalOpen,
+    title,
+    description: notes,
+    excludeTaskId: editingTask?.id,
+    initialTitle: editingTask?.title || '',
+    initialDescription: editingTask?.notes || '',
+  });
 
   useEffect(() => {
     if (!isModalOpen) return;
@@ -57,6 +75,7 @@ export function TaskModal() {
       setAlarmEnabled(false);
     }
     setError('');
+    setIsCheckingBeforeSave(false);
 
     const timer = window.setTimeout(() => {
       inputRef.current?.focus();
@@ -114,8 +133,7 @@ export function TaskModal() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const saveTaskPayload = async () => {
     if (isSubmittingTask) return;
 
     if (!title.trim()) {
@@ -144,10 +162,49 @@ export function TaskModal() {
       } else {
         await addTask(payload);
       }
+      resetDuplicateState();
       closeModal();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save task.');
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSubmittingTask || isCheckingBeforeSave) return;
+
+    if (!title.trim()) {
+      setError('Please enter a task title.');
+      inputRef.current?.focus();
+      return;
+    }
+
+    const isUnchangedEdit =
+      Boolean(editingTask) &&
+      title.trim() === (editingTask?.title || '').trim() &&
+      notes.trim() === (editingTask?.notes || '').trim();
+
+    if (!isUnchangedEdit) {
+      if (isCurrentInputChecked && duplicateState.status === 'duplicate-found') {
+        return;
+      }
+
+      if (!isCurrentInputChecked || duplicateState.status === 'idle') {
+        setIsCheckingBeforeSave(true);
+        try {
+          const nextState = await checkNow();
+          if (nextState.status === 'duplicate-found' || nextState.status === 'api-error') {
+            return;
+          }
+        } finally {
+          setIsCheckingBeforeSave(false);
+        }
+      } else if (duplicateState.status === 'api-error') {
+        return;
+      }
+    }
+
+    await saveTaskPayload();
   };
 
   return (
@@ -420,13 +477,40 @@ export function TaskModal() {
                 />
               </div>
 
+              {/* Duplicate Task Warning / Status */}
+              <DuplicateWarning
+                state={duplicateState}
+                isEditing={Boolean(editingTask)}
+                onKeepExisting={() => {
+                  resetDuplicateState();
+                  closeModal();
+                }}
+                onEditNewTask={() => {
+                  dismissForEditing();
+                  inputRef.current?.focus();
+                  inputRef.current?.select();
+                }}
+                onCreateAnyway={() => {
+                  void saveTaskPayload();
+                }}
+                onRetry={() => {
+                  void checkNow(true);
+                }}
+              />
+
               {/* Full-width Submit CTA with double-click guard (TC-EDGE-005) */}
               <button
                 type="submit"
-                disabled={isSubmittingTask}
+                disabled={isSubmittingTask || isCheckingBeforeSave}
                 className="w-full h-12 rounded-xl bg-[#ff6b00] hover:bg-[#e85d04] disabled:opacity-60 text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer"
               >
-                {isSubmittingTask ? 'Saving...' : editingTask ? 'Save Changes' : 'Add Task'}
+                {isCheckingBeforeSave
+                  ? 'Checking duplicates...'
+                  : isSubmittingTask
+                  ? 'Saving...'
+                  : editingTask
+                  ? 'Save Changes'
+                  : 'Add Task'}
               </button>
             </form>
           </motion.div>

@@ -1,4 +1,14 @@
-import { AdminStats, AdminTask, AdminUser, Priority, Task, TaskDraft, UserRole } from '../types';
+import {
+  AdminStats,
+  AdminTask,
+  AdminUser,
+  AIComparisonResult,
+  DuplicateCheckResult,
+  Priority,
+  Task,
+  TaskDraft,
+  UserRole,
+} from '../types';
 import { normalizeApiDate } from './date';
 import { loadTaskReminders } from './storage';
 
@@ -8,12 +18,14 @@ export const API_BASE_URL =
 export class ApiError extends Error {
   status: number;
   isNetworkError: boolean;
+  errorCode?: string;
 
-  constructor(message: string, status = 0, isNetworkError = false) {
+  constructor(message: string, status = 0, isNetworkError = false, errorCode?: string) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.isNetworkError = isNetworkError;
+    this.errorCode = errorCode;
   }
 }
 
@@ -88,7 +100,8 @@ async function request<T>(
       typeof data.message === 'string'
         ? data.message
         : `Request failed with status ${response.status}`;
-    throw new ApiError(message, response.status, false);
+    const errorCode = typeof data.error_code === 'string' ? data.error_code : undefined;
+    throw new ApiError(message, response.status, false, errorCode);
   }
 
   return data as T;
@@ -241,4 +254,48 @@ export async function apiAdminGetTasks(token: string): Promise<AdminTask[]> {
     token
   );
   return res.tasks || [];
+}
+
+export async function apiCheckDuplicateTask(
+  token: string,
+  payload: {
+    title: string;
+    description?: string;
+    excludeTaskId?: string | number;
+  },
+  signal?: AbortSignal
+): Promise<DuplicateCheckResult> {
+  return request<DuplicateCheckResult>(
+    '/api/tasks/check-duplicate',
+    {
+      method: 'POST',
+      signal,
+      body: JSON.stringify({
+        title: payload.title,
+        description: payload.description || '',
+        exclude_task_id: payload.excludeTaskId ?? null,
+      }),
+    },
+    token
+  );
+}
+
+
+export async function apiCompareSubtasks(
+  token: string,
+  payload: { title: string; description?: string },
+  signal?: AbortSignal
+): Promise<AIComparisonResult> {
+  return request<AIComparisonResult>(
+    '/api/ai/compare-subtasks',
+    {
+      method: 'POST',
+      signal,
+      body: JSON.stringify({
+        title: payload.title,
+        description: payload.description || '',
+      }),
+    },
+    token
+  );
 }

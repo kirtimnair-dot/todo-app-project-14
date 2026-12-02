@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
+  Bot,
   Calendar,
   CheckSquare,
   ChevronUp,
@@ -24,6 +25,7 @@ const BASE_NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: Home },
   { to: '/tasks', label: 'My Tasks', icon: CheckSquare },
   { to: '/calendar', label: 'Calendar', icon: Calendar },
+  { to: '/ai-compare', label: 'AI Compare', icon: Bot },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -38,7 +40,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
       ? [
           ...BASE_NAV_ITEMS.slice(0, 3),
           { to: '/admin', label: 'Admin Panel', icon: ShieldCheck },
-          BASE_NAV_ITEMS[3],
+          ...BASE_NAV_ITEMS.slice(3),
         ]
       : BASE_NAV_ITEMS;
 

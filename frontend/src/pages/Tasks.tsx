@@ -1,8 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { CheckSquare, Plus, Search, Trash2, X } from 'lucide-react';
 import { PRIORITY_ORDER, useTasks } from '../context/TaskContext';
 import { Priority, TaskFilter } from '../types';
 import { TaskRow } from '../components/TaskRow';
+import { DuplicateWarning } from '../components/DuplicateWarning';
+import { useDuplicateDetector } from '../hooks/useDuplicateDetector';
 import { toISODate } from '../lib/date';
 
 type SortOption = 'dueDate' | 'priority' | 'recent';
@@ -26,6 +28,19 @@ export function Tasks() {
   const [priorityFilter, setPriorityFilter] = useState<'All' | Priority>('All');
   const [sortBy, setSortBy] = useState<SortOption>('dueDate');
   const [quickTitle, setQuickTitle] = useState('');
+  const [isCheckingQuickAdd, setIsCheckingQuickAdd] = useState(false);
+  const quickInputRef = useRef<HTMLInputElement>(null);
+
+  const {
+    duplicateState: quickDupState,
+    checkNow: checkQuickDuplicate,
+    dismissForEditing: dismissQuickDup,
+    resetDuplicateState: resetQuickDup,
+    isCurrentInputChecked: isQuickChecked,
+  } = useDuplicateDetector({
+    enabled: quickTitle.trim().length > 0,
+    title: quickTitle,
+  });
 
   const filteredTasks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -72,19 +87,50 @@ export function Tasks() {
     setPriorityFilter('All');
   };
 
-  const handleQuickAdd = (e: React.FormEvent) => {
-    e.preventDefault();
+  const saveQuickTask = async () => {
     const trimmed = quickTitle.trim();
     if (!trimmed) return;
-    addTask({
-      title: trimmed,
-      priority: user?.defaultPriority || 'Medium',
-      dueDate: toISODate(new Date()),
-    });
-    setQuickTitle('');
-    if (statusFilter === 'completed') {
-      setStatusFilter('all');
+    try {
+      await addTask({
+        title: trimmed,
+        priority: user?.defaultPriority || 'Medium',
+        dueDate: toISODate(new Date()),
+      });
+      setQuickTitle('');
+      resetQuickDup();
+      if (statusFilter === 'completed') {
+        setStatusFilter('all');
+      }
+    } catch {
+      // Preserve input if task creation fails
     }
+  };
+
+  const handleQuickAdd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = quickTitle.trim();
+    if (!trimmed || isCheckingQuickAdd) return;
+
+    if (
+      isQuickChecked &&
+      (quickDupState.status === 'duplicate-found' || quickDupState.status === 'api-error')
+    ) {
+      return;
+    }
+
+    if (!isQuickChecked || quickDupState.status === 'idle') {
+      setIsCheckingQuickAdd(true);
+      try {
+        const nextState = await checkQuickDuplicate();
+        if (nextState.status === 'duplicate-found' || nextState.status === 'api-error') {
+          return;
+        }
+      } finally {
+        setIsCheckingQuickAdd(false);
+      }
+    }
+
+    await saveQuickTask();
   };
 
   return (
@@ -212,28 +258,52 @@ export function Tasks() {
         </div>
 
         {/* Quick Inline Add Bar */}
-        <form
-          onSubmit={handleQuickAdd}
-          className="flex items-center gap-2 rounded-2xl bg-white dark:bg-[#1e1b18] border border-[#efe7df] dark:border-[#2e2924] px-4 py-2 shadow-xs focus-within:border-[#ff6b00] transition-colors"
-        >
-          <Plus size={18} className="text-[#ff6b00] shrink-0" />
-          <input
-            type="text"
-            value={quickTitle}
-            onChange={(e) => setQuickTitle(e.target.value)}
-            placeholder="Quick add a task for today and press Enter..."
-            aria-label="Quick add a task for today"
-            className="flex-1 h-9 bg-transparent text-sm text-[#211d1a] dark:text-[#f5f2ef] placeholder:text-[#8f857b] focus:outline-none"
+        <div className="space-y-2.5">
+          <form
+            onSubmit={handleQuickAdd}
+            className="flex items-center gap-2 rounded-2xl bg-white dark:bg-[#1e1b18] border border-[#efe7df] dark:border-[#2e2924] px-4 py-2 shadow-xs focus-within:border-[#ff6b00] transition-colors"
+          >
+            <Plus size={18} className="text-[#ff6b00] shrink-0" />
+            <input
+              ref={quickInputRef}
+              type="text"
+              value={quickTitle}
+              onChange={(e) => setQuickTitle(e.target.value)}
+              placeholder="Quick add a task for today and press Enter..."
+              aria-label="Quick add a task for today"
+              className="flex-1 h-9 bg-transparent text-sm text-[#211d1a] dark:text-[#f5f2ef] placeholder:text-[#8f857b] focus:outline-none"
+            />
+            {quickTitle.trim() && (
+              <button
+                type="submit"
+                disabled={isCheckingQuickAdd}
+                className="h-8 px-3.5 rounded-full bg-[#ff6b00] hover:bg-[#e85d04] disabled:opacity-60 text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
+              >
+                {isCheckingQuickAdd ? 'Checking...' : 'Add'}
+              </button>
+            )}
+          </form>
+
+          <DuplicateWarning
+            state={quickDupState}
+            compact
+            onKeepExisting={() => {
+              setQuickTitle('');
+              resetQuickDup();
+            }}
+            onEditNewTask={() => {
+              dismissQuickDup();
+              quickInputRef.current?.focus();
+              quickInputRef.current?.select();
+            }}
+            onCreateAnyway={() => {
+              void saveQuickTask();
+            }}
+            onRetry={() => {
+              void checkQuickDuplicate(true);
+            }}
           />
-          {quickTitle.trim() && (
-            <button
-              type="submit"
-              className="h-8 px-3.5 rounded-full bg-[#ff6b00] hover:bg-[#e85d04] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
-            >
-              Add
-            </button>
-          )}
-        </form>
+        </div>
 
         {/* Crisp White Task List Card */}
         <div className="rounded-2xl bg-white dark:bg-[#1e1b18] border border-[#efe7df] dark:border-[#2e2924] shadow-[0_8px_30px_rgba(33,29,26,0.04)] overflow-hidden">
