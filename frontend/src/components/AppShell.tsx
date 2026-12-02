@@ -1,6 +1,18 @@
+
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Bell, Calendar as CalendarIcon, Check, Menu, Moon, Plus, Search, Sun, X } from 'lucide-react';
+import {
+  Bell,
+  Calendar as CalendarIcon,
+  Check,
+  Menu,
+  Moon,
+  Plus,
+  Search,
+  Sun,
+  X,
+  BrainCircuit,
+} from 'lucide-react';
 import { motion } from 'motion/react';
 import { Sidebar } from './Sidebar';
 import { TaskModal } from './TaskModal';
@@ -26,6 +38,7 @@ export function AppShell() {
 
   const notifRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
+
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -46,16 +59,20 @@ export function AppShell() {
       if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
         setNotifOpen(false);
       }
+
       if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
         setSearchFocused(false);
       }
     };
+
     document.addEventListener('mousedown', handleClickOutside);
+
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   const dueSoonTasks = useMemo(() => {
     const todayIso = toISODate(new Date());
+
     return tasks
       .filter((t) => !t.completed && t.dueDate <= todayIso)
       .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
@@ -63,13 +80,18 @@ export function AppShell() {
 
   const quickSearchMatches = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+
     if (!q || isTasksPage) return [];
-    return tasks.filter((t) => t.title.toLowerCase().includes(q)).slice(0, 5);
+
+    return tasks
+      .filter((t) => t.title.toLowerCase().includes(q))
+      .slice(0, 5);
   }, [tasks, searchQuery, isTasksPage]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSearchFocused(false);
+
     if (!isTasksPage) {
       navigate('/tasks');
     }
@@ -77,13 +99,17 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen flex bg-[#fdfbf9] dark:bg-[#141210] text-[#211d1a] dark:text-[#f5f2ef] transition-colors duration-150">
-      <Sidebar mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
+      <Sidebar
+        mobileOpen={mobileOpen}
+        onCloseMobile={() => setMobileOpen(false)}
+      />
 
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Clean Top Header */}
+        {/* Top Header */}
         <header className="sticky top-0 z-20 bg-[#fdfbf9]/90 dark:bg-[#141210]/90 backdrop-blur-md border-b border-[#f2ebe4]/70 dark:border-[#24201c]">
           <div className="max-w-[1160px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-3 sm:gap-6">
-            {/* Left: Mobile Menu + Brand OR Search / Date */}
+
+            {/* Left Section */}
             <div className="flex items-center gap-3 flex-1 min-w-0">
               <button
                 type="button"
@@ -104,12 +130,16 @@ export function AppShell() {
                   <span>{todayFormatted}</span>
                 </div>
               ) : (
-                <div ref={searchRef} className="relative hidden sm:block flex-1 max-w-sm">
+                <div
+                  ref={searchRef}
+                  className="relative hidden sm:block flex-1 max-w-sm"
+                >
                   <form onSubmit={handleSearchSubmit}>
                     <Search
                       size={15}
                       className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8f857b] pointer-events-none"
                     />
+
                     <input
                       type="search"
                       value={searchQuery}
@@ -122,6 +152,7 @@ export function AppShell() {
                       aria-label="Search tasks"
                       className="w-full h-9 pl-9 pr-8 rounded-full border border-[#ebe3da] dark:border-[#2d2824] bg-white dark:bg-[#1e1b18] text-xs sm:text-sm text-[#211d1a] dark:text-[#f5f2ef] placeholder:text-[#8f857b] focus:border-[#ff6b00] focus:outline-none transition-colors"
                     />
+
                     {searchQuery && (
                       <button
                         type="button"
@@ -149,6 +180,7 @@ export function AppShell() {
                           <span className="text-sm font-medium text-[#211d1a] dark:text-[#f5f2ef] truncate">
                             {task.title}
                           </span>
+
                           <span className="text-xs text-[#7c7269] dark:text-[#a69d95] shrink-0">
                             {formatDueLabel(task.dueDate, task.dueTime)}
                           </span>
@@ -162,6 +194,8 @@ export function AppShell() {
 
             {/* Right Actions */}
             <div className="flex items-center gap-2 shrink-0">
+
+              {/* Theme Toggle */}
               <button
                 type="button"
                 onClick={toggleTheme}
@@ -171,7 +205,7 @@ export function AppShell() {
                 {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
               </button>
 
-              {/* Notifications Popover */}
+              {/* Notifications */}
               <div ref={notifRef} className="relative">
                 <button
                   type="button"
@@ -181,6 +215,7 @@ export function AppShell() {
                   className="relative h-9 w-9 inline-flex items-center justify-center rounded-full border border-[#ebe3da] dark:border-[#2d2824] bg-white dark:bg-[#1e1b18] text-[#4d453f] dark:text-[#d5cdc5] hover:border-[#ff6b00]/40 hover:text-[#ff6b00] transition-colors cursor-pointer"
                 >
                   <Bell size={16} />
+
                   {dueSoonTasks.length > 0 && (
                     <span className="absolute -top-0.5 -right-0.5 h-4 min-w-[16px] px-1 rounded-full bg-[#ff6b00] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
                       {dueSoonTasks.length}
@@ -194,6 +229,7 @@ export function AppShell() {
                       <span className="text-sm font-display font-bold text-[#211d1a] dark:text-[#f5f2ef]">
                         Due Today &amp; Overdue
                       </span>
+
                       <span className="text-xs font-medium text-[#7c7269] tabular-nums">
                         {dueSoonTasks.length} pending
                       </span>
@@ -204,6 +240,7 @@ export function AppShell() {
                         <p className="text-sm font-medium text-[#211d1a] dark:text-[#f5f2ef]">
                           You are all caught up
                         </p>
+
                         <p className="text-xs text-[#7c7269] dark:text-[#a69d95] mt-1">
                           No pending tasks due today.
                         </p>
@@ -211,7 +248,12 @@ export function AppShell() {
                     ) : (
                       <div className="divide-y divide-[#f4ede6] dark:divide-[#2a2521] max-h-64 overflow-y-auto">
                         {dueSoonTasks.map((task) => {
-                          const overdue = isOverdue(task.dueDate, task.completed, task.dueTime);
+                          const overdue = isOverdue(
+                            task.dueDate,
+                            task.completed,
+                            task.dueTime
+                          );
+
                           return (
                             <div
                               key={task.id}
@@ -221,6 +263,7 @@ export function AppShell() {
                                 <p className="text-sm font-medium text-[#211d1a] dark:text-[#f5f2ef] truncate">
                                   {task.title}
                                 </p>
+
                                 <p
                                   className={`text-xs mt-0.5 ${
                                     overdue
@@ -231,6 +274,7 @@ export function AppShell() {
                                   {formatDueLabel(task.dueDate, task.dueTime)} · {task.priority}
                                 </p>
                               </div>
+
                               <button
                                 type="button"
                                 onClick={() => toggleTask(task.id)}
@@ -248,6 +292,24 @@ export function AppShell() {
                 )}
               </div>
 
+              {/* AI Deadline Risk - Option 3 */}
+              <button
+                type="button"
+                onClick={() => navigate('/deadline-risk')}
+                aria-label="AI Deadline Risk"
+                title="AI Deadline Risk"
+                className="h-10 px-3 inline-flex items-center justify-center gap-2 rounded-xl bg-[#f3f0ec] dark:bg-[#26221f] border border-[#e8e1d9] dark:border-[#403a34] hover:bg-[#ebe5de] dark:hover:bg-[#332d28] hover:border-[#e87522] dark:hover:border-[#a56b43] transition-all duration-200 cursor-pointer shrink-0"
+              >
+                <span className="h-7 w-7 rounded-lg bg-[#e87522] flex items-center justify-center shrink-0 shadow-sm">
+                  <BrainCircuit size={16} className="text-white" />
+                </span>
+
+                <span className="text-xs sm:text-sm font-semibold text-[#37312c] dark:text-[#f1e8df] whitespace-nowrap">
+                  AI Deadline Risk
+                </span>
+              </button>
+
+              {/* Add Task */}
               {!isTasksPage && (
                 <button
                   type="button"
@@ -262,7 +324,7 @@ export function AppShell() {
           </div>
         </header>
 
-        {/* Main Content Viewport with subtle transition */}
+        {/* Main Content */}
         <main className="flex-1">
           <motion.div
             key={location.pathname}

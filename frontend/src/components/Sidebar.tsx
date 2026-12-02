@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Sun,
   X,
+  BrainCircuit,
 } from 'lucide-react';
 import { Brand } from './Brand';
 import { useTasks } from '../context/TaskContext';
@@ -24,6 +25,7 @@ const BASE_NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: Home },
   { to: '/tasks', label: 'My Tasks', icon: CheckSquare },
   { to: '/calendar', label: 'Calendar', icon: Calendar },
+  { to: '/deadline-risk', label: 'Deadline Risk', icon: BrainCircuit },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
