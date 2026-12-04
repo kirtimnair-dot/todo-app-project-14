@@ -136,7 +136,7 @@ export function AlarmOverlay() {
                 className="h-11 px-4 rounded-xl bg-[#fff4e9] dark:bg-[#2c2017] hover:bg-[#ffe5cc] dark:hover:bg-[#3a281b] text-[#e85d04] dark:text-[#ff8a32] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Clock size={15} />
-                <span>{tr('actions.snooze5m', 'Snooze 5m')}</span>
+                <span>{tr('actions.snoozeFiveMinutes', 'Snooze 5m')}</span>
               </button>
 
               <button
