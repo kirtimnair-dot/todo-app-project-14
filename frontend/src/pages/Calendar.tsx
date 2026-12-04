@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react';
 import { useTasks } from '../context/TaskContext';
+import { useLanguage } from '../context/LanguageContext.jsx';
 import {
-  formatDueLabel,
-  formatLongDate,
+  addDays,
   formatTimeLabel,
   getCalendarCells,
   parseISODate,
@@ -11,10 +11,21 @@ import {
 } from '../lib/date';
 import { Task } from '../types';
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
+
+const DATE_LOCALES: Record<string, string> = {
+  en: 'en-US',
+  hi: 'hi-IN',
+  mr: 'mr-IN',
+};
 
 export function Calendar() {
   const { tasks, toggleTask, deleteTask, openAddModal, openEditModal } = useTasks();
+  const { language, t } = useLanguage() as {
+    language: string;
+    t: (key: string, params?: Record<string, unknown>) => string;
+  };
+  const dateLocale = DATE_LOCALES[language] || 'en-US';
 
   const today = new Date();
   const todayIso = toISODate(today);
@@ -49,7 +60,32 @@ export function Calendar() {
       .slice(0, 5);
   }, [tasks, todayIso]);
 
-  const monthTitle = new Date(viewYear, viewMonth, 1).toLocaleDateString('en-US', {
+  const formatCalendarLongDate = (iso: string) =>
+    parseISODate(iso).toLocaleDateString(dateLocale, {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+    });
+
+  const formatCalendarDueLabel = (iso: string, time?: string) => {
+    const tomorrowIso = toISODate(addDays(new Date(), 1));
+    const yesterdayIso = toISODate(addDays(new Date(), -1));
+    let datePart: string;
+    if (iso === todayIso) datePart = t('tasks.today');
+    else if (iso === tomorrowIso) datePart = t('tasks.tomorrow');
+    else if (iso === yesterdayIso) datePart = t('tasks.yesterday');
+    else {
+      datePart = parseISODate(iso).toLocaleDateString(dateLocale, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+      });
+    }
+    const timePart = formatTimeLabel(time);
+    return timePart ? `${datePart} · ${timePart}` : datePart;
+  };
+
+  const monthTitle = new Date(viewYear, viewMonth, 1).toLocaleDateString(dateLocale, {
     month: 'long',
     year: 'numeric',
   });
@@ -92,10 +128,10 @@ export function Calendar() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl sm:text-[32px] font-display font-bold tracking-tight text-[#211d1a] dark:text-[#f5f2ef]">
-          Calendar
+          {t('nav.calendar')}
         </h1>
         <p className="mt-1 text-sm text-[#6e655d] dark:text-[#a69d95]">
-          Schedule tasks by day and stay ahead of upcoming deadlines
+          {t('calendar.subtitle')}
         </p>
       </div>
 
@@ -108,7 +144,7 @@ export function Calendar() {
               <button
                 type="button"
                 onClick={goPrevMonth}
-                aria-label="Previous month"
+                aria-label={t('actions.previousMonth')}
                 className="h-10 w-10 inline-flex items-center justify-center rounded-full border border-[#ebe3da] dark:border-[#302b27] text-[#4d453f] dark:text-[#d5cdc5] hover:border-[#ff6b00]/40 hover:text-[#ff6b00] transition-colors cursor-pointer"
               >
                 <ChevronLeft size={18} />
@@ -116,7 +152,7 @@ export function Calendar() {
               <button
                 type="button"
                 onClick={goNextMonth}
-                aria-label="Next month"
+                aria-label={t('actions.nextMonth')}
                 className="h-10 w-10 inline-flex items-center justify-center rounded-full border border-[#ebe3da] dark:border-[#302b27] text-[#4d453f] dark:text-[#d5cdc5] hover:border-[#ff6b00]/40 hover:text-[#ff6b00] transition-colors cursor-pointer"
               >
                 <ChevronRight size={18} />
@@ -131,18 +167,18 @@ export function Calendar() {
               onClick={jumpToToday}
               className="h-9 px-4 rounded-full border border-[#ebe3da] dark:border-[#302b27] text-xs sm:text-sm font-semibold text-[#211d1a] dark:text-[#f5f2ef] hover:border-[#ff6b00]/40 hover:text-[#ff6b00] transition-colors cursor-pointer"
             >
-              Today
+              {t('tasks.today')}
             </button>
           </div>
 
           {/* Weekday Headers */}
           <div className="grid grid-cols-7 gap-1 mb-2">
-            {WEEKDAYS.map((day) => (
+            {WEEKDAY_KEYS.map((dayKey) => (
               <div
-                key={day}
+                key={dayKey}
                 className="py-2 text-center text-xs font-semibold text-[#8f857b] dark:text-[#9b9187]"
               >
-                {day}
+                {t(`calendar.weekdaysShort.${dayKey}`)}
               </div>
             ))}
           </div>
@@ -160,7 +196,10 @@ export function Calendar() {
                   key={cell.iso}
                   type="button"
                   onClick={() => handleSelectCell(cell.iso, cell.inCurrentMonth)}
-                  aria-label={`${formatLongDate(cell.iso)}, ${dayTasks.length} tasks`}
+                  aria-label={t('calendar.dayTasksAria', {
+                    date: formatCalendarLongDate(cell.iso),
+                    count: dayTasks.length,
+                  })}
                   aria-pressed={isSelected}
                   className={`min-h-[60px] sm:min-h-[74px] rounded-xl flex flex-col items-center justify-between py-2 px-1 transition-colors cursor-pointer ${
                     isSelected
@@ -209,26 +248,26 @@ export function Calendar() {
             <div className="flex items-center justify-between gap-2 mb-3">
               <div>
                 <h2 className="text-base font-display font-bold text-[#211d1a] dark:text-[#f5f2ef]">
-                  {formatDueLabel(selectedIso)}
+                  {formatCalendarDueLabel(selectedIso)}
                 </h2>
                 <p className="text-xs text-[#7c7269] dark:text-[#a69d95]">
-                  {formatLongDate(selectedIso)}
+                  {formatCalendarLongDate(selectedIso)}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => openAddModal(selectedIso)}
-                aria-label={`Add task for ${formatLongDate(selectedIso)}`}
+                aria-label={t('actions.addTaskForDate')}
                 className="h-9 px-3.5 rounded-full bg-[#fff4e9] dark:bg-[#2c2017] text-[#e85d04] dark:text-[#ff8a32] hover:bg-[#ffe5cc] dark:hover:bg-[#3a281b] text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Plus size={14} strokeWidth={2.5} />
-                <span>Add</span>
+                <span>{t('actions.add')}</span>
               </button>
             </div>
 
             {selectedTasks.length === 0 ? (
               <p className="py-4 text-xs text-[#7c7269] dark:text-[#a69d95] bg-[#fffaf5] dark:bg-[#161412] rounded-xl px-3.5">
-                No tasks scheduled for this date.
+                {t('calendar.noTasksForDate')}
               </p>
             ) : (
               <div className="space-y-2">
@@ -241,7 +280,11 @@ export function Calendar() {
                       <button
                         type="button"
                         onClick={() => toggleTask(task.id)}
-                        aria-label={task.completed ? `Mark "${task.title}" pending` : `Complete "${task.title}"`}
+                        aria-label={
+                          task.completed
+                            ? t('tasks.markAsPending', { title: task.title })
+                            : t('tasks.markAsCompleted', { title: task.title })
+                        }
                         className={`h-6 w-6 rounded-full flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
                           task.completed
                             ? 'bg-[#1b7a3d] text-white'
@@ -266,7 +309,9 @@ export function Calendar() {
                         </p>
                         <p className="text-[11px] text-[#7c7269] dark:text-[#a69d95]">
                           {task.dueTime ? `${formatTimeLabel(task.dueTime)} · ` : ''}
-                          {task.priority} priority
+                          {t('tasks.priorityBadge', {
+                            priority: t(`tasks.${task.priority.toLowerCase()}`),
+                          })}
                         </p>
                       </button>
                     </div>
@@ -274,7 +319,7 @@ export function Calendar() {
                     <button
                       type="button"
                       onClick={() => deleteTask(task.id)}
-                      aria-label={`Delete "${task.title}"`}
+                      aria-label={t('tasks.deleteNamed', { title: task.title })}
                       className="h-8 w-8 rounded-full inline-flex items-center justify-center text-[#dc2626]/75 hover:text-[#dc2626] hover:bg-[#fef2f2] dark:hover:bg-[#3a1d1d] transition-colors shrink-0 cursor-pointer"
                     >
                       <Trash2 size={14} />
@@ -290,11 +335,11 @@ export function Calendar() {
           {/* Upcoming Tasks */}
           <div>
             <h3 className="text-sm font-display font-bold text-[#211d1a] dark:text-[#f5f2ef] mb-3">
-              Upcoming Tasks
+              {t('calendar.upcomingTasks')}
             </h3>
             {upcomingTasks.length === 0 ? (
               <p className="text-xs text-[#7c7269] dark:text-[#a69d95]">
-                No upcoming pending tasks.
+                {t('calendar.noUpcomingTasks')}
               </p>
             ) : (
               <div className="space-y-2">
@@ -319,7 +364,8 @@ export function Calendar() {
                         {task.title}
                       </p>
                       <p className="text-xs text-[#7c7269] dark:text-[#a69d95]">
-                        {formatDueLabel(task.dueDate, task.dueTime)} · {task.priority}
+                        {formatCalendarDueLabel(task.dueDate, task.dueTime)} ·{' '}
+                        {t(`tasks.${task.priority.toLowerCase()}`)}
                       </p>
                     </div>
                   </button>

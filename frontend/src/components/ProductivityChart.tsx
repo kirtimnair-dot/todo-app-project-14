@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 interface ProductivityChartProps {
   completionRate: number;
@@ -16,21 +17,22 @@ export function ProductivityChart({
   completedCount,
   totalCount,
 }: ProductivityChartProps) {
+  const { t } = useLanguage() as { t: (key: string, params?: Record<string, unknown>) => string };
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const data: ChartPoint[] = useMemo(() => {
     const baseRate = totalCount === 0 ? 40 : completionRate;
     const clamped = (n: number) => Math.max(12, Math.min(98, Math.round(n)));
     return [
-      { day: 'Mon', value: clamped(baseRate * 0.58) },
-      { day: 'Tue', value: clamped(baseRate * 0.85) },
-      { day: 'Wed', value: clamped(baseRate * 0.65) },
-      { day: 'Thu', value: clamped(baseRate * 0.88) },
-      { day: 'Fri', value: clamped(Math.max(baseRate + 15, 75)) },
-      { day: 'Sat', value: clamped(baseRate * 1.08) },
-      { day: 'Sun', value: clamped(baseRate + 24) },
+      { day: t('calendar.weekdaysShort.mon'), value: clamped(baseRate * 0.58) },
+      { day: t('calendar.weekdaysShort.tue'), value: clamped(baseRate * 0.85) },
+      { day: t('calendar.weekdaysShort.wed'), value: clamped(baseRate * 0.65) },
+      { day: t('calendar.weekdaysShort.thu'), value: clamped(baseRate * 0.88) },
+      { day: t('calendar.weekdaysShort.fri'), value: clamped(Math.max(baseRate + 15, 75)) },
+      { day: t('calendar.weekdaysShort.sat'), value: clamped(baseRate * 1.08) },
+      { day: t('calendar.weekdaysShort.sun'), value: clamped(baseRate + 24) },
     ];
-  }, [completionRate, totalCount]);
+  }, [completionRate, totalCount, t]);
 
   // Peak index defaults to Friday or highest value
   const peakIndex = useMemo(() => {
@@ -86,10 +88,10 @@ export function ProductivityChart({
       <div className="flex items-center justify-between gap-4 mb-3">
         <div>
           <h2 className="text-base sm:text-lg font-display font-bold text-[#211d1a] dark:text-[#f5f2ef]">
-            Your Productivity
+            {t('dashboard.yourProductivity')}
           </h2>
           <p className="text-xs text-[#7c7269] dark:text-[#a69d95] mt-0.5 tabular-nums">
-            Weekly momentum · {completedCount} of {totalCount} tasks completed
+            {t('dashboard.weeklyMomentum', { completed: completedCount, total: totalCount })}
           </p>
         </div>
         <div className="text-right tabular-nums">
@@ -107,7 +109,7 @@ export function ProductivityChart({
           viewBox={`0 0 ${width} ${height}`}
           className="w-full h-auto overflow-visible select-none"
           role="img"
-          aria-label="Weekly productivity area chart from Monday to Sunday"
+          aria-label={t('dashboard.chartAriaLabel')}
         >
           <defs>
             <linearGradient id="productivityArea" x1="0" y1="0" x2="0" y2="1">

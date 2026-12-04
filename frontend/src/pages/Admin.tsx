@@ -9,6 +9,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useTasks } from '../context/TaskContext';
+import { useLanguage } from '../context/LanguageContext.jsx';
 import { AdminStats, AdminTask, AdminUser, UserRole } from '../types';
 import {
   apiAdminDeleteUser,
@@ -23,6 +24,7 @@ import { formatDueLabel, normalizeApiDate } from '../lib/date';
 
 export function Admin() {
   const { user, token, apiMode, tasks: localTasks } = useTasks();
+  const { t } = useLanguage() as { t: (key: string, params?: Record<string, unknown>) => string };
 
   const [stats, setStats] = useState<AdminStats>({
     total_users: 0,
@@ -97,12 +99,17 @@ export function Admin() {
     setUsers((prev) =>
       prev.map((u) => (u.id === targetUser.id ? { ...u, role: nextRole } : u))
     );
-    setFeedback(`Updated ${targetUser.name}'s role to ${nextRole}.`);
+    setFeedback(
+      t('admin.roleUpdated', {
+        name: targetUser.name,
+        role: t(nextRole === 'admin' ? 'admin.roleAdmin' : 'admin.roleUser'),
+      })
+    );
   };
 
   const handleDeleteUser = async (targetUser: AdminUser) => {
     if (targetUser.id === user?.id) {
-      setFeedback('You cannot delete your own account.');
+      setFeedback(t('admin.cannotDeleteSelf'));
       return;
     }
     setFeedback('');
@@ -124,7 +131,7 @@ export function Admin() {
       ...prev,
       total_users: Math.max(0, prev.total_users - 1),
     }));
-    setFeedback(`Removed user ${targetUser.name}.`);
+    setFeedback(t('admin.userRemoved', { name: targetUser.name }));
   };
 
   return (
@@ -134,13 +141,13 @@ export function Admin() {
         <div>
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#ff6b00] mb-1">
             <ShieldCheck size={15} />
-            <span>Administrator Console</span>
+            <span>{t('tasks.administratorConsole')}</span>
           </div>
           <h1 className="text-2xl sm:text-[32px] font-display font-bold tracking-tight text-[#211d1a] dark:text-[#f5f2ef]">
-            Admin Dashboard
+            {t('admin.title')}
           </h1>
           <p className="mt-0.5 text-sm text-[#6e655d] dark:text-[#a69d95]">
-            System-wide user management, role permissions, and task overview
+            {t('admin.subtitle')}
           </p>
         </div>
 
@@ -151,7 +158,7 @@ export function Admin() {
           className="h-10 px-4 rounded-full border border-[#ebe3da] dark:border-[#302b27] bg-white dark:bg-[#1e1b18] text-xs sm:text-sm font-semibold text-[#211d1a] dark:text-[#f5f2ef] hover:border-[#ff6b00]/40 inline-flex items-center gap-2 transition-colors self-start cursor-pointer"
         >
           <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
-          <span>Refresh</span>
+          <span>{t('actions.refresh')}</span>
         </button>
       </div>
 
@@ -162,7 +169,7 @@ export function Admin() {
       )}
 
       {/* 4 System Stats Cards */}
-      <section aria-label="System statistics" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <section aria-label={t('tasks.systemStatistics')} className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-2xl bg-white dark:bg-[#1e1b18] border border-[#f0e9e2] dark:border-[#2e2924] p-5 shadow-xs">
           <div className="h-10 w-10 rounded-full bg-[#eff6ff] dark:bg-[#1c2a3a] text-[#2563eb] dark:text-[#60a5fa] inline-flex items-center justify-center">
             <Users size={18} />
@@ -171,7 +178,7 @@ export function Admin() {
             {stats.total_users}
           </p>
           <p className="mt-1 text-xs sm:text-sm font-medium text-[#6e655d] dark:text-[#a69d95]">
-            Total Users
+            {t('admin.totalUsers')}
           </p>
         </div>
 
@@ -183,7 +190,7 @@ export function Admin() {
             {stats.total_tasks}
           </p>
           <p className="mt-1 text-xs sm:text-sm font-medium text-[#6e655d] dark:text-[#a69d95]">
-            Total Tasks
+            {t('dashboard.totalTasks')}
           </p>
         </div>
 
@@ -195,7 +202,7 @@ export function Admin() {
             {stats.pending_tasks}
           </p>
           <p className="mt-1 text-xs sm:text-sm font-medium text-[#6e655d] dark:text-[#a69d95]">
-            Pending Tasks
+            {t('admin.pendingTasks')}
           </p>
         </div>
 
@@ -207,7 +214,7 @@ export function Admin() {
             {stats.completed_tasks}
           </p>
           <p className="mt-1 text-xs sm:text-sm font-medium text-[#6e655d] dark:text-[#a69d95]">
-            Completed Tasks
+            {t('admin.completedTasks')}
           </p>
         </div>
       </section>
@@ -223,7 +230,7 @@ export function Admin() {
               : 'bg-white dark:bg-[#1e1b18] text-[#5c534c] dark:text-[#cfc6be] border border-[#ebe3da] dark:border-[#2e2924]'
           }`}
         >
-          Users ({users.length})
+          {t('admin.usersTab', { count: users.length })}
         </button>
         <button
           type="button"
@@ -234,7 +241,7 @@ export function Admin() {
               : 'bg-white dark:bg-[#1e1b18] text-[#5c534c] dark:text-[#cfc6be] border border-[#ebe3da] dark:border-[#2e2924]'
           }`}
         >
-          All Tasks ({allTasks.length})
+          {t('admin.allTasksTab', { count: allTasks.length })}
         </button>
       </div>
 
@@ -245,10 +252,10 @@ export function Admin() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-[#f0e9e2] dark:border-[#2d2824] text-xs font-semibold text-[#7c7269] dark:text-[#a69d95]">
-                  <th className="py-3.5 px-5">User</th>
-                  <th className="py-3.5 px-4">Email</th>
-                  <th className="py-3.5 px-4">Role</th>
-                  <th className="py-3.5 px-5 text-right">Actions</th>
+                  <th className="py-3.5 px-5">{t('tasks.user')}</th>
+                  <th className="py-3.5 px-4">{t('tasks.email')}</th>
+                  <th className="py-3.5 px-4">{t('tasks.role')}</th>
+                  <th className="py-3.5 px-5 text-right">{t('admin.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#f3ede6] dark:divide-[#2a2521] text-sm">
@@ -259,7 +266,9 @@ export function Admin() {
                       <td className="py-3.5 px-5 font-medium text-[#211d1a] dark:text-[#f5f2ef] whitespace-nowrap">
                         {u.name}
                         {isSelf && (
-                          <span className="ml-2 text-xs text-[#ff6b00] font-semibold">(You)</span>
+                          <span className="ml-2 text-xs text-[#ff6b00] font-semibold">
+                            {t('admin.youBadge')}
+                          </span>
                         )}
                       </td>
                       <td className="py-3.5 px-4 text-[#6e655d] dark:text-[#a69d95] whitespace-nowrap">
@@ -267,14 +276,14 @@ export function Admin() {
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <select
-                          aria-label={`Role for ${u.name}`}
+                          aria-label={t('admin.roleForAria', { name: u.name })}
                           value={u.role}
                           disabled={isSelf}
                           onChange={(e) => handleRoleChange(u, e.target.value as UserRole)}
                           className="h-8 px-2.5 rounded-lg border border-[#e3dad1] dark:border-[#36302b] bg-[#fcfaf8] dark:bg-[#141210] text-xs font-semibold text-[#211d1a] dark:text-[#f5f2ef] disabled:opacity-60 focus:border-[#ff6b00] focus:outline-none"
                         >
-                          <option value="user">user</option>
-                          <option value="admin">admin</option>
+                          <option value="user">{t('admin.roleUser')}</option>
+                          <option value="admin">{t('admin.roleAdmin')}</option>
                         </select>
                       </td>
                       <td className="py-3.5 px-5 text-right whitespace-nowrap">
@@ -282,7 +291,7 @@ export function Admin() {
                           type="button"
                           disabled={isSelf}
                           onClick={() => handleDeleteUser(u)}
-                          aria-label={`Delete user ${u.name}`}
+                          aria-label={t('admin.deleteUserAria', { name: u.name })}
                           className="h-8 w-8 inline-flex items-center justify-center rounded-full text-[#dc2626] hover:bg-[#fef2f2] dark:hover:bg-[#3a1d1d] disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
                         >
                           <Trash2 size={15} />
@@ -299,38 +308,38 @@ export function Admin() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-[#f0e9e2] dark:border-[#2d2824] text-xs font-semibold text-[#7c7269] dark:text-[#a69d95]">
-                  <th className="py-3.5 px-5">Task</th>
-                  <th className="py-3.5 px-4">Owner</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4">Priority</th>
-                  <th className="py-3.5 px-5 text-right">Due Date</th>
+                  <th className="py-3.5 px-5">{t('admin.taskCol')}</th>
+                  <th className="py-3.5 px-4">{t('tasks.owner')}</th>
+                  <th className="py-3.5 px-4">{t('tasks.status')}</th>
+                  <th className="py-3.5 px-4">{t('tasks.priority')}</th>
+                  <th className="py-3.5 px-5 text-right">{t('tasks.dueDate')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#f3ede6] dark:divide-[#2a2521] text-sm">
-                {allTasks.map((t) => (
-                  <tr key={t.id} className="hover:bg-[#fffaf5] dark:hover:bg-[#231f1c]">
+                {allTasks.map((item) => (
+                  <tr key={item.id} className="hover:bg-[#fffaf5] dark:hover:bg-[#231f1c]">
                     <td className="py-3.5 px-5 font-medium text-[#211d1a] dark:text-[#f5f2ef] max-w-xs truncate">
-                      {t.title}
+                      {item.title}
                     </td>
                     <td className="py-3.5 px-4 text-[#6e655d] dark:text-[#a69d95] whitespace-nowrap">
-                      {t.user_name}
+                      {item.user_name}
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       <span
                         className={`inline-flex px-2.5 py-0.5 rounded-md text-xs font-semibold ${
-                          t.status === 'completed'
+                          item.status === 'completed'
                             ? 'bg-[#eaf7ee] text-[#15803d] dark:bg-[#173020] dark:text-[#4ade80]'
                             : 'bg-[#fff4e9] text-[#e85d04] dark:bg-[#382315] dark:text-[#ff8a32]'
                         }`}
                       >
-                        {t.status}
+                        {t(`tasks.${item.status}`)}
                       </span>
                     </td>
                     <td className="py-3.5 px-4 capitalize text-xs font-semibold text-[#4d453f] dark:text-[#d5cdc5] whitespace-nowrap">
-                      {t.priority}
+                      {t(`tasks.${item.priority}`)}
                     </td>
                     <td className="py-3.5 px-5 text-right text-xs text-[#6e655d] dark:text-[#a69d95] tabular-nums whitespace-nowrap">
-                      {t.due_date ? formatDueLabel(normalizeApiDate(t.due_date)) : '—'}
+                      {item.due_date ? formatDueLabel(normalizeApiDate(item.due_date)) : '—'}
                     </td>
                   </tr>
                 ))}
