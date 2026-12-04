@@ -48,7 +48,8 @@
     "closeMenu": "नेविगेशन मेनू बंद करें",
     "closeModal": "मोडल बंद करें",
     "clearTime": "समय हटाएँ",
-    "addTaskForDate": "इस तारीख के लिए कार्य जोड़ें"
+    "addTaskForDate": "इस तारीख के लिए कार्य जोड़ें",
+    "clearCompletedCount": "पूरे किए गए हटाएँ ({{count}})"
   },
   "tasks": {
     "title": "कार्य का शीर्षक",
@@ -110,7 +111,32 @@
     "passwordMin4": "पासवर्ड कम-से-कम 4 अक्षरों का होना चाहिए।",
     "passwordEightPlus": "पासवर्ड (8+ अक्षर)",
     "hidePassword": "पासवर्ड छिपाएँ",
-    "showPassword": "पासवर्ड दिखाएँ"
+    "showPassword": "पासवर्ड दिखाएँ",
+    "noAccountPrompt": "खाता नहीं है?",
+    "hasAccountPrompt": "पहले से खाता है?",
+    "signUpLink": "साइन अप करें",
+    "loginLink": "लॉगिन करें",
+    "useAdminDemo": "सीडेड एडमिन खाता उपयोग करें (admin@todoapp.com)"
+  },
+  "settings": {
+    "subtitle": "अपनी प्रोफ़ाइल, थीम रूप और कार्य वर्कस्पेस प्राथमिकताएँ प्रबंधित करें",
+    "profilePreferences": "प्रोफ़ाइल और प्राथमिकताएँ",
+    "defaultPriority": "नए कार्यों के लिए डिफ़ॉल्ट प्राथमिकता",
+    "appearance": "दिखावट",
+    "appearanceSubtitle": "वार्म क्रीम लाइट मोड या कम चमक वाले डार्क मोड में से चुनें और अपना एक्सेंट रंग बदलें",
+    "lightMode": "लाइट मोड",
+    "lightModeDesc": "वार्म क्रीम सतहें",
+    "darkMode": "डार्क मोड",
+    "darkModeDesc": "गहरा चारकोल वर्कस्पेस",
+    "accentColor": "एक्सेंट रंग",
+    "accentOrange": "सनसेट ऑरेंज",
+    "accentAmber": "वार्म एम्बर",
+    "accentEmerald": "फ़ॉरेस्ट ग्रीन",
+    "accentBlue": "कोबाल्ट ब्लू",
+    "selectAccentAria": "{{color}} एक्सेंट चुनें",
+    "workspaceData": "वर्कस्पेस डेटा और खाता",
+    "connectedToApi": "Flask API से कनेक्टेड ({{url}})",
+    "offlineStorageMode": "ऑफ़लाइन स्टोरेज मोड (API लक्ष्य: {{url}})"
   },
   "messages": {
     "taskAdded": "कार्य सफलतापूर्वक जोड़ दिया गया।",
@@ -123,6 +149,11 @@
     "saving": "सहेजा जा रहा है...",
     "authenticationFailed": "प्रमाणीकरण विफल हुआ।",
     "taskTitleRequired": "कृपया कार्य का शीर्षक दर्ज करें।",
-    "unableToSaveTask": "कार्य सहेजा नहीं जा सका।"
+    "unableToSaveTask": "कार्य सहेजा नहीं जा सका।",
+    "settingsSaved": "सेटिंग्स सहेजी गईं",
+    "invalidCredentials": "अमान्य ईमेल या पासवर्ड",
+    "networkError": "बैकएंड API सर्वर से संपर्क नहीं हो सका।",
+    "requestFailed": "स्थिति {{status}} के साथ अनुरोध विफल रहा",
+    "pleaseWait": "कृपया प्रतीक्षा करें..."
   }
 }

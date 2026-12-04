@@ -27,7 +27,13 @@
     "search": "शोधा",
     "clear": "साफ करा",
     "clearCompleted": "पूर्ण झालेली कामे काढा",
-    "quickAdd": "झटपट जोडा"
+    "quickAdd": "झटपट जोडा",
+    "snoozeFiveMinutes": "5 मिनिटे स्नूझ करा",
+    "signOut": "साइन आउट करा",
+    "resetSampleTasks": "नमुना कामे रीसेट करा",
+    "continueWithGoogle": "Google सह सुरू ठेवा",
+    "or": "किंवा",
+    "clearCompletedCount": "पूर्ण झालेली कामे काढा ({{count}})"
   },
   "tasks": {
     "title": "कामाचे शीर्षक",
@@ -63,7 +69,39 @@
     "demoUser": "डेमो वापरकर्ता म्हणून सुरू ठेवा",
     "demoAdmin": "डेमो अ‍ॅडमिन भरा",
     "switchToRegister": "खाते नाही? साइन अप करा",
-    "switchToLogin": "आधीपासून खाते आहे? साइन इन करा"
+    "switchToLogin": "आधीपासून खाते आहे? साइन इन करा",
+    "invalidEmail": "कृपया वैध ईमेल पत्ता प्रविष्ट करा.",
+    "nameRequired": "कृपया तुमचे पूर्ण नाव प्रविष्ट करा.",
+    "passwordMin8": "पासवर्ड किमान 8 अक्षरांचा असावा.",
+    "passwordMin4": "पासवर्ड किमान 4 अक्षरांचा असावा.",
+    "passwordEightPlus": "पासवर्ड (8+ अक्षरे)",
+    "hidePassword": "पासवर्ड लपवा",
+    "showPassword": "पासवर्ड दाखवा",
+    "noAccountPrompt": "खाते नाही?",
+    "hasAccountPrompt": "आधीपासून खाते आहे?",
+    "signUpLink": "साइन अप करा",
+    "loginLink": "लॉगिन करा",
+    "useAdminDemo": "सीडेड अ‍ॅडमिन खाते वापरा (admin@todoapp.com)"
+  },
+  "settings": {
+    "subtitle": "तुमचे प्रोफाइल, थीम स्वरूप आणि कार्य वर्कस्पेस प्राधान्ये व्यवस्थापित करा",
+    "profilePreferences": "प्रोफाइल आणि प्राधान्ये",
+    "defaultPriority": "नवीन कामांसाठी डीफॉल्ट प्राधान्य",
+    "appearance": "दिसणे",
+    "appearanceSubtitle": "वॉर्म क्रीम लाइट मोड किंवा कमी चमक असलेल्या डार्क मोडमधून निवडा आणि अ‍ॅक्सेंट रंग बदला",
+    "lightMode": "लाइट मोड",
+    "lightModeDesc": "वॉर्म क्रीम पृष्ठभाग",
+    "darkMode": "डार्क मोड",
+    "darkModeDesc": "गडद चारकोल वर्कस्पेस",
+    "accentColor": "अ‍ॅक्सेंट रंग",
+    "accentOrange": "सनसेट ऑरेंज",
+    "accentAmber": "वॉर्म अ‍ॅम्बर",
+    "accentEmerald": "फॉरेस्ट ग्रीन",
+    "accentBlue": "कोबाल्ट ब्लू",
+    "selectAccentAria": "{{color}} अ‍ॅक्सेंट निवडा",
+    "workspaceData": "वर्कस्पेस डेटा आणि खाते",
+    "connectedToApi": "Flask API शी जोडलेले ({{url}})",
+    "offlineStorageMode": "ऑफलाइन स्टोरेज मोड (API लक्ष्य: {{url}})"
   },
   "messages": {
     "taskAdded": "काम यशस्वीरित्या जोडले गेले.",
@@ -73,6 +111,12 @@
     "loading": "लोड होत आहे...",
     "signingIn": "साइन इन होत आहे...",
     "creatingAccount": "खाते तयार होत आहे...",
-    "saving": "जतन होत आहे..."
+    "saving": "जतन होत आहे...",
+    "authenticationFailed": "प्रमाणीकरण अयशस्वी झाले.",
+    "settingsSaved": "सेटिंग्ज जतन केल्या",
+    "invalidCredentials": "अवैध ईमेल किंवा पासवर्ड",
+    "networkError": "बॅकएंड API सर्व्हरशी संपर्क होऊ शकला नाही.",
+    "requestFailed": "स्थिती {{status}} सह विनंती अयशस्वी झाली",
+    "pleaseWait": "कृपया प्रतीक्षा करा..."
   }
 }

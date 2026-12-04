@@ -8,11 +8,11 @@ import { API_BASE_URL } from '../lib/api';
 
 const PRIORITIES: Priority[] = ['Low', 'Medium', 'High'];
 
-const ACCENT_SWATCHES: { id: AccentTheme; label: string; color: string }[] = [
-  { id: 'orange', label: 'Sunset Orange', color: '#ff6b00' },
-  { id: 'amber', label: 'Warm Amber', color: '#d97706' },
-  { id: 'emerald', label: 'Forest Green', color: '#16a34a' },
-  { id: 'blue', label: 'Cobalt Blue', color: '#2563eb' },
+const ACCENT_SWATCHES: { id: AccentTheme; labelKey: string; color: string }[] = [
+  { id: 'orange', labelKey: 'settings.accentOrange', color: '#ff6b00' },
+  { id: 'amber', labelKey: 'settings.accentAmber', color: '#d97706' },
+  { id: 'emerald', labelKey: 'settings.accentEmerald', color: '#16a34a' },
+  { id: 'blue', labelKey: 'settings.accentBlue', color: '#2563eb' },
 ];
 
 export function Settings() {
@@ -42,7 +42,7 @@ export function Settings() {
   const [defaultPriority, setDefaultPriority] = useState<Priority>(
     user?.defaultPriority || 'Medium'
   );
-  const [savedMessage, setSavedMessage] = useState('');
+  const [saved, setSaved] = useState(false);
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,8 +52,8 @@ export function Settings() {
       email: email.trim(),
       defaultPriority,
     });
-    setSavedMessage('Settings saved');
-    window.setTimeout(() => setSavedMessage(''), 2500);
+    setSaved(true);
+    window.setTimeout(() => setSaved(false), 2500);
   };
 
   const handleSignOut = () => {
@@ -68,7 +68,7 @@ export function Settings() {
         {t('nav.settings')}
         </h1>
         <p className="mt-1 text-sm text-[#6e655d] dark:text-[#a69d95]">
-          Manage your profile, theme appearance, and task workspace preferences
+          {t('settings.subtitle')}
         </p>
       </div>
 
@@ -79,12 +79,12 @@ export function Settings() {
       >
         <div className="flex items-center justify-between gap-4">
           <h2 className="text-base font-display font-bold text-[#211d1a] dark:text-[#f5f2ef]">
-            Profile &amp; Preferences
+            {t('settings.profilePreferences')}
           </h2>
-          {savedMessage && (
+          {saved && (
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#16a34a] dark:text-[#4ade80]">
               <Check size={14} />
-              {savedMessage}
+              {t('messages.settingsSaved')}
             </span>
           )}
         </div>
@@ -125,7 +125,7 @@ export function Settings() {
 
         <div>
           <span className="block text-xs font-semibold text-[#4d453f] dark:text-[#cfc6be] mb-2">
-            Default Priority for New Tasks
+            {t('settings.defaultPriority')}
           </span>
           <div className="grid grid-cols-3 gap-2 max-w-sm">
             {PRIORITIES.map((item) => {
@@ -203,10 +203,10 @@ export function Settings() {
       <section className="rounded-2xl bg-white dark:bg-[#1e1b18] border border-[#efe7df] dark:border-[#2e2924] p-6 shadow-xs space-y-5">
         <div>
           <h2 className="text-base font-display font-bold text-[#211d1a] dark:text-[#f5f2ef]">
-            Appearance
+            {t('settings.appearance')}
           </h2>
           <p className="text-xs text-[#7c7269] dark:text-[#a69d95] mt-0.5">
-            Choose between warm cream light mode or low-glare dark mode, and customize your accent color
+            {t('settings.appearanceSubtitle')}
           </p>
         </div>
 
@@ -226,10 +226,10 @@ export function Settings() {
               </span>
               <div>
                 <p className="text-sm font-semibold text-[#211d1a] dark:text-[#f5f2ef]">
-                  Light Mode
+                  {t('settings.lightMode')}
                 </p>
                 <p className="text-xs text-[#7c7269] dark:text-[#a69d95]">
-                  Warm cream surfaces
+                  {t('settings.lightModeDesc')}
                 </p>
               </div>
             </div>
@@ -251,10 +251,10 @@ export function Settings() {
               </span>
               <div>
                 <p className="text-sm font-semibold text-[#211d1a] dark:text-[#f5f2ef]">
-                  Dark Mode
+                  {t('settings.darkMode')}
                 </p>
                 <p className="text-xs text-[#7c7269] dark:text-[#a69d95]">
-                  Deep charcoal workspace
+                  {t('settings.darkModeDesc')}
                 </p>
               </div>
             </div>
@@ -265,17 +265,18 @@ export function Settings() {
         {/* Interactive Accent Color Swatches */}
         <div>
           <span className="block text-xs font-semibold text-[#4d453f] dark:text-[#cfc6be] mb-2.5">
-            Accent Color
+            {t('settings.accentColor')}
           </span>
           <div className="flex items-center gap-3 flex-wrap">
             {ACCENT_SWATCHES.map((swatch) => {
               const selected = accentTheme === swatch.id;
+              const swatchLabel = t(swatch.labelKey);
               return (
                 <button
                   key={swatch.id}
                   type="button"
                   onClick={() => setAccentTheme(swatch.id)}
-                  aria-label={`Select ${swatch.label} accent`}
+                  aria-label={t('settings.selectAccentAria', { color: swatchLabel })}
                   aria-pressed={selected}
                   className={`h-10 px-3 rounded-full border inline-flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer ${
                     selected
@@ -289,7 +290,7 @@ export function Settings() {
                   >
                     {selected && <Check size={11} strokeWidth={3} />}
                   </span>
-                  <span>{swatch.label}</span>
+                  <span>{swatchLabel}</span>
                 </button>
               );
             })}
@@ -301,13 +302,13 @@ export function Settings() {
       <section className="rounded-2xl bg-white dark:bg-[#1e1b18] border border-[#efe7df] dark:border-[#2e2924] p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <h2 className="text-base font-display font-bold text-[#211d1a] dark:text-[#f5f2ef]">
-            Workspace Data &amp; Account
+            {t('settings.workspaceData')}
           </h2>
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6e655d] dark:text-[#a69d95]">
             <Server size={13} />
             {apiMode === 'live'
-              ? `Connected to Flask API (${API_BASE_URL})`
-              : `Offline Storage Mode (API target: ${API_BASE_URL})`}
+              ? t('settings.connectedToApi', { url: API_BASE_URL })
+              : t('settings.offlineStorageMode', { url: API_BASE_URL })}
           </span>
         </div>
 
@@ -319,9 +320,7 @@ export function Settings() {
             className="h-10 px-4 rounded-xl border border-[#ebe3da] dark:border-[#302b27] text-sm font-medium text-[#211d1a] dark:text-[#f5f2ef] hover:bg-[#fffaf5] dark:hover:bg-[#26221e] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center gap-2 transition-colors cursor-pointer"
           >
             <Trash2 size={15} />
-            <span>
-              {t('actions.clearCompleted')} ({stats.completed})
-            </span>
+            <span>{t('actions.clearCompletedCount', { count: stats.completed })}</span>
           </button>
 
           <button

@@ -4,9 +4,30 @@ import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import { Brand } from '../components/Brand';
 import { LoginSunsetBackdrop } from '../components/Illustrations';
 import { useTasks } from '../context/TaskContext';
+import { useLanguage } from '../context/LanguageContext.jsx';
+
+type TranslateFn = (key: string, params?: Record<string, unknown>) => string;
+
+function localizeAuthError(rawError: string | undefined, t: TranslateFn): string {
+  if (!rawError || rawError === 'Authentication failed.') {
+    return t('messages.authenticationFailed');
+  }
+  if (rawError === 'Invalid email or password') {
+    return t('messages.invalidCredentials');
+  }
+  if (rawError === 'Unable to reach backend API server.') {
+    return t('messages.networkError');
+  }
+  const statusMatch = rawError.match(/^Request failed with status (\d+)$/);
+  if (statusMatch) {
+    return t('messages.requestFailed', { status: statusMatch[1] });
+  }
+  return rawError;
+}
 
 export function Login() {
   const { user, login, register, loginWithDemoAccount } = useTasks();
+  const { t } = useLanguage() as { t: TranslateFn };
   const navigate = useNavigate();
 
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
@@ -27,21 +48,21 @@ export function Login() {
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setError('Please enter a valid email address.');
+      setError(t('auth.invalidEmail'));
       return;
     }
 
     if (mode === 'signup') {
       if (!name.trim()) {
-        setError('Please enter your full name.');
+        setError(t('auth.nameRequired'));
         return;
       }
       if (password.length < 8) {
-        setError('Password must be at least 8 characters.');
+        setError(t('auth.passwordMin8'));
         return;
       }
     } else if (password.length < 4) {
-      setError('Password must be at least 4 characters.');
+      setError(t('auth.passwordMin4'));
       return;
     }
 
@@ -54,7 +75,7 @@ export function Login() {
           : await login(trimmedEmail, password);
 
       if (!result.ok) {
-        setError(result.error || 'Authentication failed.');
+        setError(localizeAuthError(result.error, t));
         return;
       }
       navigate('/dashboard');
@@ -92,9 +113,7 @@ export function Login() {
 
             <div className="mt-14 sm:mt-20">
               <h1 className="text-3xl sm:text-[38px] font-display font-bold tracking-tight text-white leading-[1.18] text-balance drop-shadow-xs">
-                Plan. Organize.
-                <br />
-                Get Things Done.
+                {t('app.tagline')}
               </h1>
               <div className="mt-4 h-0.5 w-12 rounded-full bg-white/85" aria-hidden="true" />
             </div>
@@ -112,17 +131,17 @@ export function Login() {
 
           <div className="relative z-10 max-w-sm w-full mx-auto">
             <h2 className="text-2xl sm:text-[28px] font-display font-bold text-[#211d1a] dark:text-[#f5f2ef] tracking-tight">
-              {mode === 'signin' ? 'Welcome Back' : 'Create Account'}
+              {mode === 'signin' ? t('auth.loginTitle') : t('auth.registerTitle')}
             </h2>
             <p className="mt-1 text-sm text-[#786e65] dark:text-[#a69d95]">
-              {mode === 'signin' ? 'Sign in to continue' : 'Start organizing your tasks'}
+              {mode === 'signin' ? t('auth.loginSubtitle') : t('auth.registerSubtitle')}
             </p>
 
             <form onSubmit={handleSubmit} className="mt-7 space-y-4" noValidate>
               {mode === 'signup' && (
                 <div>
                   <label htmlFor="login-name" className="sr-only">
-                    Full Name
+                    {t('auth.name')}
                   </label>
                   <div className="relative">
                     <User
@@ -134,7 +153,7 @@ export function Login() {
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Full Name"
+                      placeholder={t('auth.name')}
                       autoComplete="name"
                       className="w-full h-12 pl-11 pr-4 rounded-xl border border-[#e7dfd7] dark:border-[#36302b] bg-[#fdfcfb] dark:bg-[#141210] text-sm text-[#211d1a] dark:text-[#f5f2ef] placeholder:text-[#8f857b] focus:border-[#ff6b00] focus:ring-2 focus:ring-[#ff6b00]/20 focus:outline-none transition-colors"
                     />
@@ -144,7 +163,7 @@ export function Login() {
 
               <div>
                 <label htmlFor="login-email" className="sr-only">
-                  Email Address
+                  {t('auth.email')}
                 </label>
                 <div className="relative">
                   <Mail
@@ -156,7 +175,7 @@ export function Login() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Email Address"
+                    placeholder={t('auth.email')}
                     autoComplete="email"
                     className="w-full h-12 pl-11 pr-4 rounded-xl border border-[#e7dfd7] dark:border-[#36302b] bg-[#fdfcfb] dark:bg-[#141210] text-sm text-[#211d1a] dark:text-[#f5f2ef] placeholder:text-[#8f857b] focus:border-[#ff6b00] focus:ring-2 focus:ring-[#ff6b00]/20 focus:outline-none transition-colors"
                   />
@@ -165,7 +184,7 @@ export function Login() {
 
               <div>
                 <label htmlFor="login-password" className="sr-only">
-                  Password
+                  {t('auth.password')}
                 </label>
                 <div className="relative">
                   <Lock
@@ -177,14 +196,14 @@ export function Login() {
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder={mode === 'signup' ? 'Password (8+ characters)' : 'Password'}
+                    placeholder={mode === 'signup' ? t('auth.passwordEightPlus') : t('auth.password')}
                     autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
                     className="w-full h-12 pl-11 pr-11 rounded-xl border border-[#e7dfd7] dark:border-[#36302b] bg-[#fdfcfb] dark:bg-[#141210] text-sm text-[#211d1a] dark:text-[#f5f2ef] placeholder:text-[#8f857b] focus:border-[#ff6b00] focus:ring-2 focus:ring-[#ff6b00]/20 focus:outline-none transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                     className="absolute right-1.5 top-1/2 -translate-y-1/2 h-9 w-9 inline-flex items-center justify-center rounded-lg text-[#7c7269] hover:text-[#211d1a] dark:hover:text-white transition-colors"
                   >
                     {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -203,10 +222,12 @@ export function Login() {
               >
                 <span>
                   {submitting
-                    ? 'Please wait...'
+                    ? mode === 'signin'
+                      ? t('messages.signingIn')
+                      : t('messages.creatingAccount')
                     : mode === 'signin'
-                    ? 'Login'
-                    : 'Create Account'}
+                    ? t('auth.submitLogin')
+                    : t('auth.submitRegister')}
                 </span>
                 <ArrowRight size={17} />
               </button>
@@ -215,7 +236,7 @@ export function Login() {
             {/* Divider */}
             <div className="my-5 flex items-center gap-3">
               <div className="h-px flex-1 bg-[#ebe3da] dark:bg-[#2d2824]" />
-              <span className="text-xs font-medium text-[#8f857b]">or</span>
+              <span className="text-xs font-medium text-[#8f857b]">{t('actions.or')}</span>
               <div className="h-px flex-1 bg-[#ebe3da] dark:bg-[#2d2824]" />
             </div>
 
@@ -243,12 +264,12 @@ export function Login() {
                   d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.73-2.9c-1.08.72-2.45 1.16-4.2 1.16-3.35 0-6.2-1.89-7.06-4.8l-3.66 2.84C3.25 21.31 7.31 24 12 24Z"
                 />
               </svg>
-              <span>Continue with Google</span>
+              <span>{t('actions.continueWithGoogle')}</span>
             </button>
 
             <div className="mt-6 flex flex-col items-center gap-2 text-xs sm:text-sm text-[#786e65] dark:text-[#a69d95]">
               <p>
-                {mode === 'signin' ? "Don't have an account?" : 'Already have an account?'}{' '}
+                {mode === 'signin' ? t('auth.noAccountPrompt') : t('auth.hasAccountPrompt')}{' '}
                 <button
                   type="button"
                   onClick={() => {
@@ -257,7 +278,7 @@ export function Login() {
                   }}
                   className="font-semibold text-[#ff6b00] hover:text-[#e85d04] transition-colors cursor-pointer"
                 >
-                  {mode === 'signin' ? 'Sign Up' : 'Login'}
+                  {mode === 'signin' ? t('auth.signUpLink') : t('auth.loginLink')}
                 </button>
               </p>
 
@@ -266,7 +287,7 @@ export function Login() {
                 onClick={fillAdminDemo}
                 className="text-xs font-medium text-[#8f857b] hover:text-[#ff6b00] transition-colors cursor-pointer"
               >
-                Use seeded Admin account (admin@todoapp.com)
+                {t('auth.useAdminDemo')}
               </button>
             </div>
           </div>

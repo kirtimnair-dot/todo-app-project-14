@@ -48,7 +48,8 @@
     "closeMenu": "Close navigation menu",
     "closeModal": "Close modal",
     "clearTime": "Clear time",
-    "addTaskForDate": "Add task for date"
+    "addTaskForDate": "Add task for date",
+    "clearCompletedCount": "Clear Completed ({{count}})"
   },
   "tasks": {
     "title": "Task Title",
@@ -110,7 +111,32 @@
     "passwordMin4": "Password must be at least 4 characters.",
     "passwordEightPlus": "Password (8+ characters)",
     "hidePassword": "Hide password",
-    "showPassword": "Show password"
+    "showPassword": "Show password",
+    "noAccountPrompt": "Don't have an account?",
+    "hasAccountPrompt": "Already have an account?",
+    "signUpLink": "Sign Up",
+    "loginLink": "Login",
+    "useAdminDemo": "Use seeded Admin account (admin@todoapp.com)"
+  },
+  "settings": {
+    "subtitle": "Manage your profile, theme appearance, and task workspace preferences",
+    "profilePreferences": "Profile & Preferences",
+    "defaultPriority": "Default Priority for New Tasks",
+    "appearance": "Appearance",
+    "appearanceSubtitle": "Choose between warm cream light mode or low-glare dark mode, and customize your accent color",
+    "lightMode": "Light Mode",
+    "lightModeDesc": "Warm cream surfaces",
+    "darkMode": "Dark Mode",
+    "darkModeDesc": "Deep charcoal workspace",
+    "accentColor": "Accent Color",
+    "accentOrange": "Sunset Orange",
+    "accentAmber": "Warm Amber",
+    "accentEmerald": "Forest Green",
+    "accentBlue": "Cobalt Blue",
+    "selectAccentAria": "Select {{color}} accent",
+    "workspaceData": "Workspace Data & Account",
+    "connectedToApi": "Connected to Flask API ({{url}})",
+    "offlineStorageMode": "Offline Storage Mode (API target: {{url}})"
   },
   "messages": {
     "taskAdded": "Task added successfully.",
@@ -123,6 +149,11 @@
     "saving": "Saving...",
     "authenticationFailed": "Authentication failed.",
     "taskTitleRequired": "Please enter a task title.",
-    "unableToSaveTask": "Unable to save task."
+    "unableToSaveTask": "Unable to save task.",
+    "settingsSaved": "Settings saved",
+    "invalidCredentials": "Invalid email or password",
+    "networkError": "Unable to reach backend API server.",
+    "requestFailed": "Request failed with status {{status}}",
+    "pleaseWait": "Please wait..."
   }
 }
