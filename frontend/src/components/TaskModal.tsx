@@ -137,7 +137,7 @@ export function TaskModal() {
     if (isSubmittingTask) return;
 
     if (!title.trim()) {
-      setError(tr('messages.titleRequired', 'Please enter a task title.'));
+      setError(tr('messages.taskTitleRequired', 'Please enter a task title.'));
       inputRef.current?.focus();
       return;
     }
@@ -167,7 +167,7 @@ export function TaskModal() {
       setError(
         err instanceof Error && err.message
           ? err.message
-          : tr('messages.unableToSave', 'Unable to save task.')
+          : tr('messages.unableToSaveTask', 'Unable to save task.')
       );
     }
   };
@@ -402,7 +402,7 @@ export function TaskModal() {
                       className="h-8 px-2.5 rounded-lg border border-[#ebe3da] dark:border-[#302b27] text-[11px] font-semibold text-[#5c534c] dark:text-[#cfc6be] hover:text-[#ff6b00] hover:border-[#ff6b00]/40 inline-flex items-center gap-1 transition-colors cursor-pointer"
                     >
                       <Volume2 size={13} />
-                      <span>{tr('actions.test', 'Test')}</span>
+                      <span>{tr('actions.testAlarm', 'Test')}</span>
                     </button>
 
                     <button
