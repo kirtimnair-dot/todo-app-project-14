@@ -342,7 +342,7 @@ export function Tasks() {
             value={quickTitle}
             onChange={(e) => setQuickTitle(e.target.value)}
             placeholder={tr('tasks.quickAddTodayPlaceholder', 'Quick add a task for today and press Enter...')}
-            aria-label={tr('tasks.quickAddTodayLabel', 'Quick add a task for today')}
+            aria-label={tr('tasks.quickAddToday', 'Quick add a task for today')}
             className="flex-1 h-9 bg-transparent text-sm text-[#211d1a] dark:text-[#f5f2ef] placeholder:text-[#8f857b] focus:outline-none"
           />
           {quickTitle.trim() && (
@@ -365,7 +365,7 @@ export function Tasks() {
               <h2 className="mt-4 text-base font-display font-bold text-[#211d1a] dark:text-[#f5f2ef]">
                 {hasActiveFilters
                   ? tr('tasks.noMatchingTitle', 'No matching tasks found')
-                  : tr('tasks.listEmptyTitle', 'Your task list is empty')}
+                  : tr('tasks.emptyState', 'Your task list is empty')}
               </h2>
               <p className="mt-1 text-sm text-[#6e655d] dark:text-[#a69d95] max-w-sm mx-auto">
                 {hasActiveFilters
@@ -374,7 +374,7 @@ export function Tasks() {
                       'Try clearing your search or switching status filters to see more tasks.'
                     )
                   : tr(
-                      'tasks.listEmptySubtitle',
+                      'tasks.emptySubtitle',
                       'Add a task with a priority and due date to start organizing your day.'
                     )}
               </p>
