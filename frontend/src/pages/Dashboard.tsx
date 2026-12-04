@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Clock, Moon, Plus, Sun } from 'lucide-react';
 import { useTasks } from '../context/TaskContext';
+import { useLanguage } from '../context/LanguageContext.jsx';
 import { getTimeGreeting } from '../lib/date';
 import { StayProductiveIllustration } from '../components/Illustrations';
 import { ProductivityChart } from '../components/ProductivityChart';
@@ -8,7 +9,14 @@ import { TaskRow } from '../components/TaskRow';
 
 export function Dashboard() {
   const { user, tasks, stats, toggleTask, openEditModal, deleteTask, openAddModal } = useTasks();
-  const { greeting, period } = getTimeGreeting();
+  const { t } = useLanguage() as { t: (key: string, params?: Record<string, unknown>) => string };
+  const { period } = getTimeGreeting();
+  const greeting =
+    period === 'morning'
+      ? t('dashboard.goodMorning')
+      : period === 'afternoon'
+      ? t('dashboard.goodAfternoon')
+      : t('dashboard.goodEvening');
   const firstName = (user?.name || 'Namit').split(' ')[0];
 
   const recentTasks = [...tasks]
@@ -21,17 +29,17 @@ export function Dashboard() {
   const bannerCopy =
     stats.total === 0
       ? {
-          title: 'Ready to Start!',
-          subtitle: 'Add your first task to build daily momentum.',
+          title: t('dashboard.readyToStart'),
+          subtitle: t('tasks.emptySubtitle'),
         }
       : stats.completionRate === 100
       ? {
-          title: 'All Caught Up!',
-          subtitle: 'Every task on your list is complete.',
+          title: t('dashboard.allCaughtUp'),
+          subtitle: t('dashboard.allCaughtUpSubtitle'),
         }
       : {
-          title: 'Stay Productive!',
-          subtitle: "You're on track.",
+          title: t('dashboard.stayProductive'),
+          subtitle: t('dashboard.onTrack'),
         };
 
   return (
@@ -52,7 +60,7 @@ export function Dashboard() {
       </div>
 
       {/* 3 Clean KPI Summary Cards */}
-      <section aria-label="Task summary statistics" className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+      <section aria-label={t('tasks.summaryStatistics')} className="grid grid-cols-1 sm:grid-cols-3 gap-5">
         {/* Total Tasks */}
         <Link
           to="/tasks"
@@ -63,14 +71,14 @@ export function Dashboard() {
               <Check size={20} strokeWidth={2.75} />
             </div>
             <span className="text-xs font-medium text-[#8f857b] group-hover:text-[#211d1a] dark:group-hover:text-white transition-colors">
-              All tracked
+              {t('dashboard.allTracked')}
             </span>
           </div>
           <p className="mt-5 text-[34px] leading-none font-display font-bold text-[#211d1a] dark:text-[#f5f2ef] tabular-nums">
             {stats.total}
           </p>
           <p className="mt-2 text-sm font-medium text-[#6e655d] dark:text-[#a69d95]">
-            Total Tasks
+            {t('dashboard.totalTasks')}
           </p>
         </Link>
 
@@ -84,14 +92,14 @@ export function Dashboard() {
               <Clock size={20} strokeWidth={2.25} />
             </div>
             <span className="text-xs font-medium text-[#8f857b] group-hover:text-[#ff6b00] transition-colors">
-              In progress
+              {t('dashboard.inProgress')}
             </span>
           </div>
           <p className="mt-5 text-[34px] leading-none font-display font-bold text-[#211d1a] dark:text-[#f5f2ef] tabular-nums">
             {stats.pending}
           </p>
           <p className="mt-2 text-sm font-medium text-[#6e655d] dark:text-[#a69d95]">
-            Pending
+            {t('tasks.pending')}
           </p>
         </Link>
 
@@ -105,14 +113,14 @@ export function Dashboard() {
               <Check size={20} strokeWidth={2.75} />
             </div>
             <span className="text-xs font-semibold text-[#16a34a] dark:text-[#4ade80] tabular-nums">
-              {stats.completionRate}% rate
+              {t('dashboard.completionRateLabel', { rate: stats.completionRate })}
             </span>
           </div>
           <p className="mt-5 text-[34px] leading-none font-display font-bold text-[#211d1a] dark:text-[#f5f2ef] tabular-nums">
             {stats.completed}
           </p>
           <p className="mt-2 text-sm font-medium text-[#6e655d] dark:text-[#a69d95]">
-            Completed
+            {t('tasks.completed')}
           </p>
         </Link>
       </section>
@@ -140,7 +148,7 @@ export function Dashboard() {
             {/* Sleek Progress Track */}
             <div className="mt-5">
               <div className="flex items-center justify-between text-xs font-semibold text-[#5c4f44] dark:text-[#d5c5b8] mb-2 tabular-nums">
-                <span>Completion Progress</span>
+                <span>{t('tasks.completionProgress')}</span>
                 <span>{stats.completionRate}%</span>
               </div>
               <div className="h-2.5 w-full rounded-full bg-white/80 dark:bg-[#171310] overflow-hidden">
@@ -156,7 +164,7 @@ export function Dashboard() {
                 to="/tasks"
                 className="h-10 px-5 rounded-full bg-[#ff6b00] hover:bg-[#e85d04] text-white text-sm font-semibold inline-flex items-center gap-1.5 shadow-xs transition-colors"
               >
-                <span>Open My Tasks</span>
+                <span>{t('actions.openMyTasks')}</span>
                 <ArrowRight size={15} />
               </Link>
               <button
@@ -165,7 +173,7 @@ export function Dashboard() {
                 className="h-10 px-4 rounded-full bg-white/90 dark:bg-[#1e1b18] border border-[#eedbc9] dark:border-[#3d332a] text-sm font-semibold text-[#211d1a] dark:text-[#f5f2ef] hover:bg-white dark:hover:bg-[#2a2420] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Plus size={15} />
-                <span>Quick Add</span>
+                <span>{t('actions.quickAdd')}</span>
               </button>
             </div>
           </div>
@@ -185,13 +193,13 @@ export function Dashboard() {
         <div className="lg:col-span-2 rounded-2xl bg-white dark:bg-[#1e1b18] border border-[#efe7df] dark:border-[#2e2924] shadow-xs overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-[#f0e9e2] dark:border-[#2d2824]">
             <h2 className="text-base font-display font-bold text-[#211d1a] dark:text-[#f5f2ef]">
-              Up Next
+              {t('dashboard.upNext')}
             </h2>
             <Link
               to="/tasks"
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#ff6b00] hover:text-[#e85d04] transition-colors"
             >
-              <span>View all</span>
+              <span>{t('actions.viewAll')}</span>
               <ArrowRight size={14} />
             </Link>
           </div>
@@ -199,7 +207,7 @@ export function Dashboard() {
           {recentTasks.length === 0 ? (
             <div className="px-5 py-10 text-center">
               <p className="text-sm font-semibold text-[#211d1a] dark:text-[#f5f2ef]">
-                No tasks yet
+                {t('tasks.emptyState')}
               </p>
               <button
                 type="button"
@@ -207,7 +215,7 @@ export function Dashboard() {
                 className="mt-3 h-9 px-4 rounded-full bg-[#ff6b00] hover:bg-[#e85d04] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
               >
                 <Plus size={14} />
-                <span>Add Task</span>
+                <span>{t('actions.addTask')}</span>
               </button>
             </div>
           ) : (
